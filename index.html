@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Aventuras de Cachorros — Nivel 1: El Salón de Casa</title>
+  <title>Aventuras de Cachorros — Nivel 1 y 2</title>
   <style>
     :root {
       --bg-dark: #1c1512;
-      --panel-bg: rgba(34, 25, 20, 0.92);
+      --panel-bg: rgba(34, 25, 20, 0.94);
       --panel-border: #d9a066;
       --accent-cat: #f59e0b;
       --accent-dog: #c08457;
@@ -81,7 +81,7 @@
 
     .card {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       background: var(--panel-bg);
       border: 3px solid var(--panel-border);
       border-radius: 20px;
@@ -91,7 +91,7 @@
     }
 
     h1 {
-      font-size: clamp(1.5rem, 3.8vw, 2.4rem);
+      font-size: clamp(1.5rem, 3.8vw, 2.35rem);
       color: #fde68a;
       text-shadow: 0 3px 0 #78350f;
       margin-bottom: 6px;
@@ -101,19 +101,19 @@
     h2 {
       font-size: clamp(1.2rem, 3vw, 1.7rem);
       color: #fed7aa;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .subtitle {
       font-size: clamp(0.85rem, 2vw, 1rem);
       color: var(--text-muted);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     /* Save Slots */
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -157,6 +157,38 @@
       gap: 6px;
     }
 
+    /* Level Selector */
+    .level-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lvl-pill {
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-light);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lvl-pill.active {
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+    }
+
+    .lvl-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     /* Buttons */
     .btn {
       border: none;
@@ -193,20 +225,20 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
-      margin: 12px 0;
+      margin: 8px 0;
     }
 
     .char-card {
       background: rgba(255, 255, 255, 0.06);
       border: 2px solid rgba(255, 255, 255, 0.18);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .char-card:hover {
@@ -219,13 +251,13 @@
 
     .char-preview {
       width: 96px;
-      height: 80px;
+      height: 76px;
       border-radius: 12px;
       background: rgba(0, 0, 0, 0.28);
     }
 
     .char-name {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: #fde68a;
     }
@@ -240,8 +272,8 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-top: 4px;
+      gap: 4px;
+      margin-top: 2px;
       font-size: 0.78rem;
       text-align: left;
     }
@@ -259,7 +291,7 @@
 
     .stat-bar {
       flex: 1;
-      height: 8px;
+      height: 7px;
       background: rgba(255, 255, 255, 0.14);
       border-radius: 99px;
       overflow: hidden;
@@ -289,7 +321,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(24, 17, 13, 0.72);
+      background: rgba(24, 17, 13, 0.74);
       border: 2px solid rgba(217, 160, 102, 0.55);
       border-radius: 14px;
       padding: 6px 12px;
@@ -386,45 +418,38 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 14px max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
+      padding: 14px max(18px, env(safe-area-inset-right, 18px)) max(18px, env(safe-area-inset-bottom, 18px)) max(18px, env(safe-area-inset-left, 18px));
     }
 
     .touch-cluster {
       display: flex;
       align-items: flex-end;
-      gap: 10px;
+      gap: 12px;
       pointer-events: none;
     }
 
     .touch-dpad {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .touch-row {
-      display: flex;
-      gap: 10px;
+      align-items: flex-end;
+      gap: 12px;
       pointer-events: none;
     }
 
     .tbtn {
       pointer-events: auto;
-      width: clamp(54px, 13vw, 72px);
-      height: clamp(54px, 13vw, 72px);
+      width: clamp(58px, 13.5vw, 76px);
+      height: clamp(58px, 13.5vw, 76px);
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      background: rgba(255, 255, 255, 0.16);
-      color: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.48);
+      background: rgba(20, 15, 12, 0.42);
+      color: rgba(255, 255, 255, 0.94);
       font-size: clamp(1.2rem, 3.5vw, 1.6rem);
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(3px);
       touch-action: none;
       transition: transform 0.06s ease, background 0.06s ease;
     }
@@ -437,27 +462,31 @@
       margin-top: -2px;
     }
 
+    .tbtn.crouch {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: rgba(125, 211, 252, 0.72);
+    }
+
     .tbtn.jump {
-      width: clamp(66px, 15vw, 84px);
-      height: clamp(66px, 15vw, 84px);
-      background: rgba(251, 191, 36, 0.28);
-      border-color: rgba(253, 230, 138, 0.7);
+      width: clamp(68px, 15.5vw, 86px);
+      height: clamp(68px, 15.5vw, 86px);
+      background: rgba(251, 191, 36, 0.32);
+      border-color: rgba(253, 230, 138, 0.78);
     }
 
     .tbtn.active {
-      background: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.62);
       transform: scale(0.92);
       border-color: #fff;
     }
 
-    /* Portrait helper banner (non-blocking) */
     #portraitTip {
       display: none;
       position: absolute;
       top: 56px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       border: 1px solid rgba(253, 230, 138, 0.5);
       color: #fde68a;
       font-size: 0.75rem;
@@ -469,15 +498,9 @@
     }
 
     @media (orientation: portrait) and (max-width: 700px) {
-      #portraitTip {
-        display: block;
-      }
-      .char-grid {
-        grid-template-columns: 1fr;
-      }
-      .card {
-        padding: 14px 16px;
-      }
+      #portraitTip { display: block; }
+      .char-grid { grid-template-columns: 1fr; }
+      .card { padding: 14px 16px; }
     }
 
     .controls-footer {
@@ -530,28 +553,34 @@
       </div>
     </div>
 
-    <div id="portraitTip">📱 Consejo: gira el móvil en horizontal para ver mejor el salón</div>
+    <div id="portraitTip">📱 Consejo: gira el móvil en horizontal para ver mejor</div>
 
     <!-- MAIN MENU (3 SAVE SLOTS) -->
     <div id="menuOverlay" class="overlay">
       <div class="card">
         <h1>🐾 Aventuras de Cachorros</h1>
-        <p class="subtitle">Elige una ranura de guardado en tu dispositivo para comenzar la aventura</p>
+        <p class="subtitle">Elige una ranura de guardado en tu dispositivo para comenzar</p>
         <div class="slots-grid" id="slotsContainer"></div>
         <p class="controls-footer">
-          PC: Flechas / WASD (↓ agacharse, Espacio/↑ saltar) · Móvil: Botones táctiles multitouch
+          PC: Flechas / WASD (↓ agacharse, Espacio/↑ saltar) · Móvil: Izquierda/Derecha (pulgar izq.) y Agach./Saltar (pulgar der.)
         </p>
       </div>
     </div>
 
-    <!-- CHARACTER SELECT -->
+    <!-- LEVEL & CHARACTER SELECT -->
     <div id="charOverlay" class="overlay hidden">
       <div class="card">
-        <h2>Elige a tu Cachorro</h2>
-        <p class="subtitle" id="charSlotLabel">Ranura seleccionada · Nivel 1: El Salón de Casa</p>
+        <h2>Prepara tu Aventura</h2>
+        <p class="subtitle" id="charSlotLabel">Partida 1 · Selecciona fase y cachorro</p>
+
+        <div class="level-bar" id="levelSelectorBar">
+          <button class="lvl-pill active" data-lvl="1" id="btnPickLvl1">🏠 Nivel 1: El Salón</button>
+          <button class="lvl-pill" data-lvl="2" id="btnPickLvl2">🌿 Nivel 2: El Jardín</button>
+        </div>
+
         <div class="char-grid">
           <div class="char-card cat" id="pickCat">
-            <canvas class="char-preview" id="previewCat" width="96" height="80"></canvas>
+            <canvas class="char-preview" id="previewCat" width="96" height="76"></canvas>
             <div class="char-name">Milo (Gato)</div>
             <div class="char-trait">Salto muy alto y gran agilidad.<br>Recoge 🐟 peces y 🧶 ovillos.</div>
             <div class="stat-list">
@@ -568,13 +597,13 @@
                 <div class="stat-bar"><div class="stat-fill" style="width:72%;background:#fde68a"></div></div>
               </div>
             </div>
-            <button class="btn btn-cat" style="width:100%;margin-top:6px;">Jugar con Milo</button>
+            <button class="btn btn-cat" style="width:100%;margin-top:4px;">Jugar con Milo</button>
           </div>
 
           <div class="char-card dog" id="pickDog">
-            <canvas class="char-preview" id="previewDog" width="96" height="80"></canvas>
+            <canvas class="char-preview" id="previewDog" width="96" height="76"></canvas>
             <div class="char-name">Toby (Perro)</div>
-            <div class="char-trait">Carrera más rápida y potente.<br>Recoge 🦴 huesos del salón.</div>
+            <div class="char-trait">Carrera más rápida y potente.<br>Recoge 🦴 huesos y premios.</div>
             <div class="stat-list">
               <div class="stat-row">
                 <span>Velocidad</span>
@@ -589,7 +618,7 @@
                 <div class="stat-bar"><div class="stat-fill" style="width:78%;background:#eab308"></div></div>
               </div>
             </div>
-            <button class="btn btn-dog" style="width:100%;margin-top:6px;">Jugar con Toby</button>
+            <button class="btn btn-dog" style="width:100%;margin-top:4px;">Jugar con Toby</button>
           </div>
         </div>
         <div class="btn-row">
@@ -611,7 +640,7 @@
     <!-- LEVEL COMPLETE -->
     <div id="completeOverlay" class="overlay hidden">
       <div class="card">
-        <h1>🎉 ¡Nivel 1 Completado!</h1>
+        <h1 id="completeTitle">🎉 ¡Nivel Completado!</h1>
         <p class="subtitle" id="completeSubtitle">Progreso guardado automáticamente en la Partida 1</p>
         <div class="summary-stats">
           <div class="summary-box">
@@ -624,15 +653,16 @@
           </div>
           <div class="summary-box">
             <div class="summary-val" id="statBugs">0</div>
-            <div class="summary-lbl">Insectos</div>
+            <div class="summary-lbl">Bichos</div>
           </div>
         </div>
-        <p class="subtitle" style="margin-bottom:8px;">
-          Próxima parada: <strong>Nivel 2 — El Jardín</strong> (en el Paso 2 del desarrollo).
+        <p class="subtitle" id="completeNextHint" style="margin-bottom:8px;">
+          ¡Has desbloqueado el Nivel 2: El Jardín!
         </p>
         <div class="btn-row">
-          <button class="btn btn-primary" id="btnReplaySame">Jugar de nuevo</button>
-          <button class="btn" id="btnSwitchChar">Cambiar Cachorro</button>
+          <button class="btn btn-primary" id="btnNextLevel">Siguiente Nivel →</button>
+          <button class="btn" id="btnReplaySame">Repetir Nivel</button>
+          <button class="btn" id="btnSwitchChar">Elegir Nivel / Cachorro</button>
           <button class="btn btn-secondary" id="btnCompleteMenu">Menú Principal</button>
         </div>
       </div>
@@ -642,7 +672,7 @@
     <div id="gameOverOverlay" class="overlay hidden">
       <div class="card" style="max-width:460px;">
         <h1>😿 ¡Oh no!</h1>
-        <p class="subtitle">Los bichos del salón te han dejado sin corazones. ¡Inténtalo otra vez!</p>
+        <p class="subtitle">Te has quedado sin corazones. ¡Inténtalo otra vez!</p>
         <div class="btn-row">
           <button class="btn btn-primary" id="btnRetry">Reintentar Nivel</button>
           <button class="btn btn-secondary" id="btnGameOverMenu">Menú Principal</button>
@@ -650,16 +680,14 @@
       </div>
     </div>
 
-    <!-- TOUCH CONTROLS -->
+    <!-- TOUCH CONTROLS (LEFT: ◀ ▶ | RIGHT: ▼ AGACH. + ▲ SALTAR) -->
     <div id="touchControls" class="hidden">
       <div class="touch-dpad">
-        <div class="touch-row">
-          <button class="tbtn" data-action="left" aria-label="Izquierda">◀</button>
-          <button class="tbtn" data-action="down" aria-label="Agacharse">▼<small>Agach.</small></button>
-          <button class="tbtn" data-action="right" aria-label="Derecha">▶</button>
-        </div>
+        <button class="tbtn" data-action="left" aria-label="Izquierda">◀</button>
+        <button class="tbtn" data-action="right" aria-label="Derecha">▶</button>
       </div>
       <div class="touch-cluster">
+        <button class="tbtn crouch" data-action="down" aria-label="Agacharse">▼<small>Agach.</small></button>
         <button class="tbtn jump" data-action="jump" aria-label="Saltar">▲<small>Saltar</small></button>
       </div>
     </div>
@@ -670,20 +698,37 @@
       'use strict';
 
       /* =====================================================================
-         1. CONFIGURACIÓN GENERAL Y GUARDADO EN LOCALSTORAGE (3 RANURAS)
+         1. CONFIGURACIÓN GENERAL Y GUARDADO RETROCOMPATIBLE (3 RANURAS)
       ===================================================================== */
       const VIEW_W = 960;
       const VIEW_H = 540;
       const FLOOR_Y = 468;
+      const MAX_AVAILABLE_LEVEL = 2;
       const STORAGE_KEY = 'aventuras_cachorros_saves_v1';
 
       const SaveManager = {
+        normalize(slot) {
+          if (!slot || typeof slot !== 'object') return null;
+          // Retrocompatibilidad con partidas guardadas de versiones anteriores
+          let unlocked = Number(slot.unlockedLevel || slot.level || 1);
+          if (slot.completedLevel1 && unlocked < 2) unlocked = 2;
+          if (slot.completedLevel2 && unlocked < 3) unlocked = 3;
+
+          return {
+            unlockedLevel: Math.max(1, unlocked),
+            score: Math.max(0, Number(slot.score) || 0),
+            lastChar: slot.lastChar === 'dog' ? 'dog' : 'cat',
+            updatedAt: slot.updatedAt || new Date().toLocaleDateString('es-ES')
+          };
+        },
         loadAll() {
           try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
               const parsed = JSON.parse(raw);
-              if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+              if (Array.isArray(parsed) && parsed.length === 3) {
+                return parsed.map(s => this.normalize(s));
+              }
             }
           } catch (e) {
             console.warn('localStorage no disponible:', e);
@@ -702,16 +747,32 @@
         },
         saveSlot(idx, data) {
           const slots = this.loadAll();
+          const prev = slots[idx];
+          const incoming = this.normalize(data);
           slots[idx] = {
-            ...data,
+            unlockedLevel: Math.max(prev ? prev.unlockedLevel : 1, incoming.unlockedLevel),
+            score: Math.max(prev ? prev.score : 0, incoming.score),
+            lastChar: incoming.lastChar,
             updatedAt: new Date().toLocaleDateString('es-ES')
           };
           this.saveAll(slots);
+          return slots[idx];
+        },
+        resetSlot(idx) {
+          const slots = this.loadAll();
+          slots[idx] = {
+            unlockedLevel: 1,
+            score: 0,
+            lastChar: 'cat',
+            updatedAt: new Date().toLocaleDateString('es-ES')
+          };
+          this.saveAll(slots);
+          return slots[idx];
         }
       };
 
       /* =====================================================================
-         2. AUDIO PROCEDURAL (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+         2. AUDIO PROCEDURAL (WEB AUDIO API)
       ===================================================================== */
       const SoundFX = {
         ctx: null,
@@ -758,26 +819,36 @@
       };
 
       /* =====================================================================
-         3. CONTROLES DUALES (TECLADO PC + MULTITOUCH MÓVIL)
+         3. CONTROLES DUALES (TECLADO PC + MULTITOUCH CON ARRASTRE DE DEDO)
       ===================================================================== */
       const Input = {
         keys: { left: false, right: false, down: false, jump: false },
-        touchPointers: {
-          left: new Set(),
-          right: new Set(),
-          down: new Set(),
-          jump: new Set()
-        },
+        activeTouches: new Map(),
         jumpPressedThisFrame: false,
 
         isHeld(action) {
-          return this.keys[action] || this.touchPointers[action].size > 0;
+          if (this.keys[action]) return true;
+          for (const act of this.activeTouches.values()) {
+            if (act === action) return true;
+          }
+          return false;
+        },
+
+        syncButtonVisuals() {
+          document.querySelectorAll('.tbtn').forEach((btn) => {
+            const act = btn.dataset.action;
+            let pressed = false;
+            for (const a of this.activeTouches.values()) {
+              if (a === act) { pressed = true; break; }
+            }
+            btn.classList.toggle('active', pressed);
+          });
         },
 
         clearAll() {
           Object.keys(this.keys).forEach(k => this.keys[k] = false);
-          Object.values(this.touchPointers).forEach(s => s.clear());
-          document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+          this.activeTouches.clear();
+          this.syncButtonVisuals();
           this.jumpPressedThisFrame = false;
         },
 
@@ -808,37 +879,58 @@
 
           window.addEventListener('blur', () => this.clearAll());
 
-          // Multitouch Pointer Events para botones virtuales
-          const buttons = document.querySelectorAll('.tbtn');
-          buttons.forEach((btn) => {
-            const action = btn.dataset.action;
-            const press = (e) => {
-              e.preventDefault();
-              SoundFX.init();
-              try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-              if (action === 'jump' && this.touchPointers.jump.size === 0) {
-                this.jumpPressedThisFrame = true;
+          const getActionAt = (clientX, clientY) => {
+            const el = document.elementFromPoint(clientX, clientY);
+            const btn = el ? el.closest('.tbtn') : null;
+            return btn ? btn.dataset.action : null;
+          };
+
+          const handlePointerDown = (e) => {
+            const action = getActionAt(e.clientX, e.clientY);
+            if (!action) return;
+            e.preventDefault();
+            SoundFX.init();
+            if (action === 'jump' && !this.isHeld('jump')) {
+              this.jumpPressedThisFrame = true;
+            }
+            this.activeTouches.set(e.pointerId, action);
+            this.syncButtonVisuals();
+          };
+
+          const handlePointerMove = (e) => {
+            if (!this.activeTouches.has(e.pointerId)) return;
+            e.preventDefault();
+            const prevAction = this.activeTouches.get(e.pointerId);
+            const newAction = getActionAt(e.clientX, e.clientY);
+            if (prevAction !== newAction) {
+              if (newAction) {
+                if (newAction === 'jump' && !this.isHeld('jump')) {
+                  this.jumpPressedThisFrame = true;
+                }
+                this.activeTouches.set(e.pointerId, newAction);
+              } else {
+                this.activeTouches.delete(e.pointerId);
               }
-              this.touchPointers[action].add(e.pointerId);
-              btn.classList.add('active');
-            };
-            const release = (e) => {
-              e.preventDefault();
-              this.touchPointers[action].delete(e.pointerId);
-              if (this.touchPointers[action].size === 0) {
-                btn.classList.remove('active');
-              }
-            };
-            btn.addEventListener('pointerdown', press);
-            btn.addEventListener('pointerup', release);
-            btn.addEventListener('pointercancel', release);
-            btn.addEventListener('lostpointercapture', release);
-          });
+              this.syncButtonVisuals();
+            }
+          };
+
+          const handlePointerUp = (e) => {
+            if (this.activeTouches.has(e.pointerId)) {
+              this.activeTouches.delete(e.pointerId);
+              this.syncButtonVisuals();
+            }
+          };
+
+          window.addEventListener('pointerdown', handlePointerDown, { passive: false });
+          window.addEventListener('pointermove', handlePointerMove, { passive: false });
+          window.addEventListener('pointerup', handlePointerUp);
+          window.addEventListener('pointercancel', handlePointerUp);
         }
       };
 
       /* =====================================================================
-         4. DEFINICIÓN DE PERSONAJES Y NIVEL 1: "EL SALÓN DE CASA"
+         4. PERSONAJES Y NIVELES (NIVEL 1: EL SALÓN | NIVEL 2: EL JARDÍN)
       ===================================================================== */
       const CHARACTERS = {
         cat: {
@@ -851,7 +943,7 @@
           airAccel: 1750,
           jumpVel: -640,
           gravity: 1420,
-          crouchSpeed: 135,
+          crouchSpeed: 140,
           badgeColor: '#fb923c'
         },
         dog: {
@@ -864,100 +956,68 @@
           airAccel: 1450,
           jumpVel: -555,
           gravity: 1520,
-          crouchSpeed: 155,
+          crouchSpeed: 165,
           badgeColor: '#d6a271'
         }
       };
 
+      function makeItemForChar(charId, x, y, special = false) {
+        let kind, points;
+        if (charId === 'cat') {
+          kind = special ? 'yarn' : 'fish';
+          points = special ? 150 : 100;
+        } else {
+          kind = special ? 'gold_bone' : 'bone';
+          points = special ? 150 : 100;
+        }
+        return { x, y, r: 15, kind, points, collected: false, bobOffset: Math.random() * Math.PI * 2 };
+      }
+
       function buildLevel1(charId) {
         const levelWidth = 3150;
-
-        // Plataformas: solid = colisión por los 4 lados; oneWay = se puede atravesar desde abajo
-        // Nota: el cachorro de pie mide 44px de alto, agachado 24px. Un hueco de 33px obliga a agacharse.
         const platforms = [
-          // Suelo principal del salón
           { x: 0, y: FLOOR_Y, w: levelWidth, h: 80, type: 'floor', solid: true },
-
-          // 1. Alfombra decorativa (ligero escalón suave visual, aquí decorativa + plataformas)
-          // 2. Sofá grande (se puede subir a los brazos, asiento y respaldo)
           { x: 430, y: 400, w: 52, h: 68, type: 'sofa_arm', oneWay: true },
           { x: 482, y: 410, w: 230, h: 58, type: 'sofa_seat', oneWay: true },
           { x: 712, y: 400, w: 52, h: 68, type: 'sofa_arm', oneWay: true },
           { x: 465, y: 334, w: 265, h: 24, type: 'sofa_back', oneWay: true },
-
-          // 3. Mesa baja (zona de agacharse: hueco de 33px debajo -> y=435 hasta FLOOR_Y=468)
           { x: 930, y: 398, w: 230, h: 37, type: 'coffee_table', solid: true, label: '↓ Agáchate' },
-
-          // 4. Paso estrecho bajo mueble de TV (bloque superior sólido que obliga a pasar agachado)
           { x: 1270, y: 240, w: 210, h: 195, type: 'tv_cabinet', solid: true, label: '↓ Pasa por debajo' },
-
-          // 5. Estantería alta (varios niveles para trepar)
           { x: 1620, y: 385, w: 170, h: 18, type: 'shelf', oneWay: true },
           { x: 1710, y: 300, w: 190, h: 18, type: 'shelf', oneWay: true },
           { x: 1610, y: 215, w: 210, h: 18, type: 'shelf', oneWay: true },
           { x: 1860, y: 245, w: 150, h: 18, type: 'shelf', oneWay: true },
-
-          // 6. Lámpara de pie (pantalla como plataforma) y mesa auxiliar
           { x: 2075, y: 375, w: 110, h: 18, type: 'side_table', oneWay: true },
           { x: 2215, y: 270, w: 115, h: 22, type: 'lamp_shade', oneWay: true },
-
-          // 7. Segundo sofá / banco bajo antes de la meta (hueco de 33px debajo)
           { x: 2440, y: 398, w: 220, h: 37, type: 'bench', solid: true },
           { x: 2470, y: 305, w: 160, h: 18, type: 'shelf', oneWay: true }
         ];
 
-        // Coleccionables dinámicos según el cachorro elegido
-        const makeItem = (x, y, special = false) => {
-          let kind, points;
-          if (charId === 'cat') {
-            kind = special ? 'yarn' : 'fish';
-            points = special ? 150 : 100;
-          } else {
-            kind = special ? 'gold_bone' : 'bone';
-            points = special ? 150 : 100;
-          }
-          return { x, y, r: 15, kind, points, collected: false, bobOffset: Math.random() * Math.PI * 2 };
-        };
-
         const collectibles = [
-          // Intro en la alfombra
-          makeItem(220, 430, false),
-          makeItem(280, 430, false),
-          makeItem(340, 385, true),
-
-          // Sobre el sofá
-          makeItem(535, 375, false),
-          makeItem(600, 375, false),
-          makeItem(595, 295, true),
-
-          // Debajo y encima de la mesa baja
-          makeItem(990, 448, false),
-          makeItem(1045, 448, true),
-          makeItem(1100, 448, false),
-          makeItem(1045, 360, false),
-
-          // Debajo del mueble de TV (premio por agacharse)
-          makeItem(1335, 448, false),
-          makeItem(1395, 448, true),
-
-          // Estantería (los más altos son un reto divertido)
-          makeItem(1690, 350, false),
-          makeItem(1800, 265, false),
-          makeItem(1705, 175, true),
-          makeItem(1930, 210, false),
-
-          // Lámpara y mesa auxiliar
-          makeItem(2130, 340, false),
-          makeItem(2272, 232, true),
-
-          // Tramo final
-          makeItem(2510, 448, false),
-          makeItem(2580, 448, false),
-          makeItem(2550, 268, true),
-          makeItem(2770, 430, false)
+          makeItemForChar(charId, 220, 430, false),
+          makeItemForChar(charId, 280, 430, false),
+          makeItemForChar(charId, 340, 385, true),
+          makeItemForChar(charId, 535, 375, false),
+          makeItemForChar(charId, 600, 375, false),
+          makeItemForChar(charId, 595, 295, true),
+          makeItemForChar(charId, 990, 448, false),
+          makeItemForChar(charId, 1045, 448, true),
+          makeItemForChar(charId, 1100, 448, false),
+          makeItemForChar(charId, 1045, 360, false),
+          makeItemForChar(charId, 1335, 448, false),
+          makeItemForChar(charId, 1395, 448, true),
+          makeItemForChar(charId, 1690, 350, false),
+          makeItemForChar(charId, 1800, 265, false),
+          makeItemForChar(charId, 1705, 175, true),
+          makeItemForChar(charId, 1930, 210, false),
+          makeItemForChar(charId, 2130, 340, false),
+          makeItemForChar(charId, 2272, 232, true),
+          makeItemForChar(charId, 2510, 448, false),
+          makeItemForChar(charId, 2580, 448, false),
+          makeItemForChar(charId, 2550, 268, true),
+          makeItemForChar(charId, 2770, 430, false)
         ];
 
-        // Enemigos: insectos (escarabajos y arañas) patrullando superficies
         const enemies = [
           { type: 'beetle', x: 350, y: FLOOR_Y - 22, w: 34, h: 22, minX: 240, maxX: 420, vx: 68, alive: true },
           { type: 'spider', x: 560, y: 334 - 24, w: 34, h: 24, minX: 475, maxX: 720, vx: 82, alive: true },
@@ -971,38 +1031,126 @@
           { type: 'spider', x: 2740, y: FLOOR_Y - 24, w: 34, h: 24, minX: 2675, maxX: 2860, vx: 98, alive: true }
         ];
 
-        // Puerta al jardín (Meta)
-        const goal = { x: 2945, y: FLOOR_Y - 140, w: 95, h: 140 };
-
         return {
+          id: 1,
+          theme: 'living_room',
+          shortName: 'Nivel 1: El Salón',
           name: 'Nivel 1: El Salón de Casa',
           width: levelWidth,
           platforms,
           collectibles,
           enemies,
-          goal
+          goal: { x: 2945, y: FLOOR_Y - 140, w: 95, h: 140, type: 'garden_door' }
         };
       }
 
-      function getEndingDialogue(playedCharId) {
+      function buildLevel2(charId) {
+        const levelWidth = 3550;
+        const platforms = [
+          { x: 0, y: FLOOR_Y, w: levelWidth, h: 80, type: 'grass_floor', solid: true },
+          { x: 380, y: 405, w: 78, h: 63, type: 'pot', solid: true },
+          { x: 520, y: 355, w: 88, h: 113, type: 'pot', solid: true },
+          { x: 675, y: 290, w: 95, h: 178, type: 'pot', solid: true },
+          { x: 890, y: 368, w: 250, h: 67, type: 'hedge_tunnel', solid: true, label: '↓ Agáchate bajo el seto' },
+          { x: 1260, y: 392, w: 68, h: 76, type: 'wood_crate', solid: true },
+          { x: 1328, y: 330, w: 175, h: 138, type: 'doghouse', solid: true },
+          { x: 1620, y: 365, w: 165, h: 20, type: 'tree_branch', oneWay: true },
+          { x: 1730, y: 270, w: 190, h: 20, type: 'tree_branch', oneWay: true },
+          { x: 1615, y: 185, w: 185, h: 20, type: 'tree_branch', oneWay: true },
+          { x: 1940, y: 230, w: 175, h: 20, type: 'tree_branch', oneWay: true },
+          { x: 2210, y: 412, w: 130, h: 18, type: 'garden_bench', oneWay: true },
+          { x: 2390, y: 360, w: 135, h: 18, type: 'garden_bench', oneWay: true },
+          { x: 2575, y: 412, w: 130, h: 18, type: 'garden_bench', oneWay: true },
+          { x: 2820, y: 396, w: 235, h: 39, type: 'wood_pergola', solid: true, label: '↓ Agáchate' },
+          { x: 2855, y: 295, w: 165, h: 18, type: 'tree_branch', oneWay: true }
+        ];
+
+        const collectibles = [
+          makeItemForChar(charId, 210, 432, false),
+          makeItemForChar(charId, 275, 432, false),
+          makeItemForChar(charId, 419, 368, false),
+          makeItemForChar(charId, 564, 318, false),
+          makeItemForChar(charId, 722, 250, true),
+          makeItemForChar(charId, 955, 448, false),
+          makeItemForChar(charId, 1015, 448, true),
+          makeItemForChar(charId, 1075, 448, false),
+          makeItemForChar(charId, 1015, 330, false),
+          makeItemForChar(charId, 1415, 292, true),
+          makeItemForChar(charId, 1700, 328, false),
+          makeItemForChar(charId, 1825, 232, false),
+          makeItemForChar(charId, 1705, 145, true),
+          makeItemForChar(charId, 2025, 192, true),
+          makeItemForChar(charId, 2275, 375, false),
+          makeItemForChar(charId, 2457, 322, true),
+          makeItemForChar(charId, 2640, 375, false),
+          makeItemForChar(charId, 2890, 448, false),
+          makeItemForChar(charId, 2975, 448, false),
+          makeItemForChar(charId, 2935, 258, true),
+          makeItemForChar(charId, 3150, 432, false)
+        ];
+
+        const enemies = [
+          { type: 'snail', x: 310, y: FLOOR_Y - 24, w: 36, h: 24, minX: 200, maxX: 370, vx: 58, alive: true },
+          { type: 'bee', x: 610, y: 245, w: 34, h: 24, minX: 490, maxX: 760, vx: 95, baseY: 245, flyAmp: 16, alive: true },
+          { type: 'beetle', x: 1000, y: 368 - 22, w: 34, h: 22, minX: 900, maxX: 1130, vx: 78, alive: true },
+          { type: 'snail', x: 1190, y: FLOOR_Y - 24, w: 36, h: 24, minX: 1150, maxX: 1255, vx: 62, alive: true },
+          { type: 'bee', x: 1680, y: 310, w: 34, h: 24, minX: 1580, maxX: 1860, vx: 105, baseY: 310, flyAmp: 18, alive: true },
+          { type: 'spider', x: 1850, y: FLOOR_Y - 24, w: 34, h: 24, minX: 1640, maxX: 2050, vx: 96, alive: true },
+          { type: 'bee', x: 2350, y: 300, w: 34, h: 24, minX: 2220, maxX: 2660, vx: 112, baseY: 300, flyAmp: 20, alive: true },
+          { type: 'snail', x: 2460, y: FLOOR_Y - 24, w: 36, h: 24, minX: 2230, maxX: 2700, vx: 70, alive: true },
+          { type: 'beetle', x: 2910, y: 396 - 22, w: 34, h: 22, minX: 2830, maxX: 3045, vx: 86, alive: true },
+          { type: 'bee', x: 3140, y: 365, w: 34, h: 24, minX: 3060, maxX: 3270, vx: 108, baseY: 365, flyAmp: 15, alive: true }
+        ];
+
+        return {
+          id: 2,
+          theme: 'garden',
+          shortName: 'Nivel 2: El Jardín',
+          name: 'Nivel 2: El Jardín Soleado',
+          width: levelWidth,
+          platforms,
+          collectibles,
+          enemies,
+          goal: { x: 3340, y: FLOOR_Y - 140, w: 98, h: 140, type: 'street_gate' }
+        };
+      }
+
+      function getEndingDialogue(levelId, playedCharId) {
+        if (levelId === 1) {
+          if (playedCharId === 'cat') {
+            return [
+              { speaker: 'Toby', char: 'dog', text: '¡Guau, Milo! ¡Lo conseguiste! Te vi saltar por encima de toda la estantería.' },
+              { speaker: 'Milo', char: 'cat', text: '¡Miau! El salón estaba lleno de escarabajos y arañas, pero ninguno pudo conmigo.' },
+              { speaker: 'Toby', char: 'dog', text: 'He oído a nuestros dueños cerca de la puerta del jardín. ¡Mira, está entreabierta!' },
+              { speaker: 'Milo', char: 'cat', text: '¡Genial! Vamos juntos hacia el jardín. La próxima fase será aún más emocionante.' }
+            ];
+          }
+          return [
+            { speaker: 'Milo', char: 'cat', text: '¡Miau, Toby! ¡Qué velocidad! Has cruzado todo el salón en un abrir y cerrar de ojos.' },
+            { speaker: 'Toby', char: 'dog', text: '¡Guau! Me agaché por debajo de los muebles y aplasté a todos esos bichos molestos.' },
+            { speaker: 'Milo', char: 'cat', text: '¡Mira la puerta de cristal! Da directamente al jardín y se huele el césped fresco.' },
+            { speaker: 'Toby', char: 'dog', text: '¡En marcha, hermano! Vamos a explorar el jardín en la siguiente aventura.' }
+          ];
+        }
+
         if (playedCharId === 'cat') {
           return [
-            { speaker: 'Toby', char: 'dog', text: '¡Guau, Milo! ¡Lo conseguiste! Te vi saltar por encima de toda la estantería.' },
-            { speaker: 'Milo', char: 'cat', text: '¡Miau! El salón estaba lleno de escarabajos y arañas, pero ninguno pudo conmigo.' },
-            { speaker: 'Toby', char: 'dog', text: 'He oído a nuestros dueños cerca de la puerta del jardín. ¡Mira, está entreabierta!' },
-            { speaker: 'Milo', char: 'cat', text: '¡Genial! Vamos juntos hacia el jardín. La próxima fase será aún más emocionante.' }
+            { speaker: 'Toby', char: 'dog', text: '¡Increíble, Milo! ¡Has trepado hasta la copa del árbol esquivando todas esas abejas!' },
+            { speaker: 'Milo', char: 'cat', text: '¡Miau! Desde arriba vi la verja del jardín. ¡Nuestro dueño acaba de salir hacia la calle!' },
+            { speaker: 'Toby', char: 'dog', text: '¡Sigue su rastro con mi olfato! Todavía está muy cerca de la acera.' },
+            { speaker: 'Milo', char: 'cat', text: '¡Vamos allá! La calle nos espera en el siguiente capítulo de nuestra aventura.' }
           ];
         }
         return [
-          { speaker: 'Milo', char: 'cat', text: '¡Miau, Toby! ¡Qué velocidad! Has cruzado todo el salón en un abrir y cerrar de ojos.' },
-          { speaker: 'Toby', char: 'dog', text: '¡Guau! Me agaché por debajo de los muebles y aplasté a todos esos bichos molestos.' },
-          { speaker: 'Milo', char: 'cat', text: '¡Mira la puerta de cristal! Da directamente al jardín y se huele el césped fresco.' },
-          { speaker: 'Toby', char: 'dog', text: '¡En marcha, hermano! Vamos a explorar el jardín en la siguiente aventura.' }
+          { speaker: 'Milo', char: 'cat', text: '¡Miau, Toby! ¡Cómo has corrido por el césped y pasado por debajo de los setos!' },
+          { speaker: 'Toby', char: 'dog', text: '¡Guau! Ni los caracoles ni las abejas pudieron frenarme. ¡Y ya huelo la pista de nuestro dueño!' },
+          { speaker: 'Milo', char: 'cat', text: '¡Mira la verja de madera que da a la calle! Está abierta de par en par.' },
+          { speaker: 'Toby', char: 'dog', text: '¡No perdamos ni un segundo, Milo! Vamos juntos hacia la calle.' }
         ];
       }
 
       /* =====================================================================
-         5. RENDERIZADO PROCEDURAL EN CANVAS (ESCENARIO, PERSONAJES, BICHOS)
+         5. RENDERIZADO PROCEDURAL EN CANVAS (SALÓN + JARDÍN + PERSONAJES)
       ===================================================================== */
       const Renderer = {
         drawRoundedRect(ctx, x, y, w, h, r) {
@@ -1015,15 +1163,21 @@
           ctx.closePath();
         },
 
-        drawBackground(ctx, camX, levelW, time) {
-          // Pared cálida del salón
+        drawBackground(ctx, theme, camX, time) {
+          if (theme === 'garden') {
+            this.drawGardenBackground(ctx, camX, time);
+          } else {
+            this.drawLivingRoomBackground(ctx, camX);
+          }
+        },
+
+        drawLivingRoomBackground(ctx, camX) {
           const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
           wallGrad.addColorStop(0, '#f5e6d3');
           wallGrad.addColorStop(1, '#e7cfb4');
           ctx.fillStyle = wallGrad;
           ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
 
-          // Papel pintado a rayas suaves (parallax)
           const stripeW = 48;
           const offset = -(camX * 0.4) % (stripeW * 2);
           ctx.fillStyle = 'rgba(217, 160, 102, 0.14)';
@@ -1031,24 +1185,20 @@
             ctx.fillRect(x, 0, stripeW, FLOOR_Y);
           }
 
-          // Ventanas en el fondo mostrando el jardín exterior (parallax 0.35)
           const windowPositions = [260, 1020, 1820];
           windowPositions.forEach((wx) => {
             const sx = wx - camX * 0.35;
             if (sx < -220 || sx > VIEW_W + 40) return;
-            // Cielo y jardín fuera
             ctx.fillStyle = '#bae6fd';
             ctx.fillRect(sx, 75, 170, 155);
             ctx.fillStyle = '#4ade80';
             ctx.fillRect(sx, 185, 170, 45);
-            // Arbustos
             ctx.fillStyle = '#22c55e';
             ctx.beginPath();
             ctx.arc(sx + 35, 185, 28, 0, Math.PI * 2);
             ctx.arc(sx + 90, 178, 34, 0, Math.PI * 2);
             ctx.arc(sx + 145, 188, 25, 0, Math.PI * 2);
             ctx.fill();
-            // Marco de ventana
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 8;
             ctx.strokeRect(sx, 75, 170, 155);
@@ -1059,7 +1209,6 @@
             ctx.stroke();
           });
 
-          // Cuadros decorativos en la pared (parallax 0.55)
           const frames = [
             { x: 640, y: 110, w: 95, h: 72, color: '#fb923c' },
             { x: 1450, y: 100, w: 85, h: 85, color: '#60a5fa' },
@@ -1078,13 +1227,11 @@
             ctx.fill();
           });
 
-          // Rodapié de madera
           ctx.fillStyle = '#9a6b43';
           ctx.fillRect(0, FLOOR_Y - 22, VIEW_W, 22);
           ctx.fillStyle = '#7c5230';
           ctx.fillRect(0, FLOOR_Y - 24, VIEW_W, 4);
 
-          // Suelo de parqué
           ctx.fillStyle = '#8b5a2b';
           ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
           const plankW = 90;
@@ -1098,7 +1245,6 @@
             ctx.stroke();
           }
 
-          // Alfombra cálida en la primera zona del salón
           const rugX = 40 - camX;
           if (rugX + 390 > 0 && rugX < VIEW_W) {
             ctx.fillStyle = '#b91c1c';
@@ -1106,8 +1252,6 @@
             ctx.fillStyle = '#f59e0b';
             ctx.fillRect(rugX + 12, FLOOR_Y - 3, 346, 5);
           }
-
-          // Segunda alfombra cerca de la meta
           const rug2X = 2680 - camX;
           if (rug2X + 240 > 0 && rug2X < VIEW_W) {
             ctx.fillStyle = '#0f766e';
@@ -1117,15 +1261,109 @@
           }
         },
 
+        drawGardenBackground(ctx, camX, time) {
+          const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+          sky.addColorStop(0, '#38bdf8');
+          sky.addColorStop(0.65, '#bae6fd');
+          sky.addColorStop(1, '#e0f2fe');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(820, 82, 38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+          ctx.beginPath();
+          ctx.arc(820, 82, 54 + Math.sin(time * 2) * 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          const clouds = [140, 460, 820, 1210, 1620];
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          clouds.forEach((cx, i) => {
+            const sx = ((cx - camX * 0.18 + time * 8) % 1800) - 150;
+            const cy = 68 + (i % 3) * 28;
+            ctx.beginPath();
+            ctx.arc(sx, cy, 24, 0, Math.PI * 2);
+            ctx.arc(sx + 24, cy - 8, 30, 0, Math.PI * 2);
+            ctx.arc(sx + 52, cy, 22, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#86efac';
+          for (let i = 0; i < 6; i++) {
+            const hx = i * 340 - (camX * 0.3) % 340 - 120;
+            ctx.beginPath();
+            ctx.arc(hx + 170, FLOOR_Y + 20, 210, Math.PI, 0);
+            ctx.fill();
+          }
+
+          const bgTrees = [190, 690, 1180, 1750, 2320];
+          bgTrees.forEach((tx) => {
+            const sx = tx - camX * 0.45;
+            if (sx < -140 || sx > VIEW_W + 140) return;
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(sx - 14, FLOOR_Y - 155, 28, 155);
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.arc(sx, FLOOR_Y - 180, 58, 0, Math.PI * 2);
+            ctx.arc(sx - 38, FLOOR_Y - 150, 42, 0, Math.PI * 2);
+            ctx.arc(sx + 38, FLOOR_Y - 150, 42, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const fenceStep = 44;
+          const fOff = -(camX * 0.75) % fenceStep;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, FLOOR_Y - 68, VIEW_W, 8);
+          ctx.fillRect(0, FLOOR_Y - 36, VIEW_W, 8);
+          for (let x = fOff - fenceStep; x < VIEW_W + fenceStep; x += fenceStep) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, FLOOR_Y - 82, 22, 82);
+            ctx.beginPath();
+            ctx.moveTo(x, FLOOR_Y - 82);
+            ctx.lineTo(x + 11, FLOOR_Y - 94);
+            ctx.lineTo(x + 22, FLOOR_Y - 82);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          const bigTreeX = 1765 - camX;
+          if (bigTreeX + 120 > 0 && bigTreeX - 120 < VIEW_W) {
+            ctx.fillStyle = '#6b3e1e';
+            ctx.fillRect(bigTreeX - 38, 140, 76, FLOOR_Y - 140);
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.arc(bigTreeX, 120, 145, 0, Math.PI * 2);
+            ctx.arc(bigTreeX - 105, 165, 95, 0, Math.PI * 2);
+            ctx.arc(bigTreeX + 115, 165, 95, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(0, FLOOR_Y, VIEW_W, 18);
+          ctx.fillStyle = '#4ade80';
+          ctx.fillRect(0, FLOOR_Y, VIEW_W, 6);
+
+          const pondX = 2190 - camX;
+          if (pondX + 540 > 0 && pondX < VIEW_W) {
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(pondX, FLOOR_Y - 3, 530, 14);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(pondX + 16, FLOOR_Y - 1, 498, 4);
+          }
+        },
+
         drawPlatforms(ctx, platforms, camX) {
           platforms.forEach((p) => {
-            if (p.type === 'floor') return;
+            if (p.type === 'floor' || p.type === 'grass_floor') return;
             const x = p.x - camX;
             if (x + p.w < -60 || x > VIEW_W + 60) return;
 
             ctx.save();
             if (p.type === 'sofa_seat') {
-              // Base del sofá + cojines
               ctx.fillStyle = '#2563eb';
               this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 10);
               ctx.fill();
@@ -1134,7 +1372,6 @@
               ctx.fill();
               this.drawRoundedRect(ctx, x + p.w / 2 + 4, p.y + 4, p.w / 2 - 10, 26, 8);
               ctx.fill();
-              // Patas
               ctx.fillStyle = '#5c3a21';
               ctx.fillRect(x + 12, FLOOR_Y - 8, 12, 8);
               ctx.fillRect(x + p.w - 24, FLOOR_Y - 8, 12, 8);
@@ -1145,67 +1382,47 @@
               ctx.fillStyle = '#60a5fa';
               ctx.fillRect(x + 8, p.y + 6, p.w - 16, 6);
             } else if (p.type === 'sofa_back') {
-              // Respaldo conectado visualmente al asiento
               ctx.fillStyle = '#1e40af';
               this.drawRoundedRect(ctx, x, p.y, p.w, 85, 14);
               ctx.fill();
               ctx.fillStyle = '#3b82f6';
               ctx.fillRect(x + 12, p.y + 8, p.w - 24, 10);
             } else if (p.type === 'coffee_table' || p.type === 'bench') {
-              // Patas hasta el suelo (dejan hueco visible para agacharse)
               ctx.fillStyle = '#6b3e1e';
               ctx.fillRect(x + 10, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
               ctx.fillRect(x + p.w - 22, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
-              // Tablero sólido
               ctx.fillStyle = p.type === 'bench' ? '#92400e' : '#a16207';
               this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 6);
               ctx.fill();
               ctx.fillStyle = '#ca8a04';
               ctx.fillRect(x + 4, p.y + 4, p.w - 8, 7);
-              // Taza decorativa sobre la mesa
               if (p.type === 'coffee_table') {
                 ctx.fillStyle = '#f8fafc';
                 ctx.fillRect(x + 32, p.y - 16, 16, 16);
-                ctx.strokeStyle = '#f8fafc';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(x + 48, p.y - 8, 5, -Math.PI / 2, Math.PI / 2);
-                ctx.stroke();
               }
             } else if (p.type === 'tv_cabinet') {
-              // Mueble alto con hueco abajo para pasar agachado
               ctx.fillStyle = '#5c3a21';
               ctx.fillRect(x + 8, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
               ctx.fillRect(x + p.w - 20, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
-              // Cuerpo del mueble
               ctx.fillStyle = '#78350f';
               this.drawRoundedRect(ctx, x, p.y + 115, p.w, 80, 6);
               ctx.fill();
-              // Puertas del mueble
               ctx.fillStyle = '#92400e';
               ctx.fillRect(x + 12, p.y + 126, p.w / 2 - 18, 58);
               ctx.fillRect(x + p.w / 2 + 6, p.y + 126, p.w / 2 - 18, 58);
-              // Televisor encima (parte del bloque sólido)
               ctx.fillStyle = '#1f2937';
               this.drawRoundedRect(ctx, x + 22, p.y, p.w - 44, 105, 8);
               ctx.fill();
               ctx.fillStyle = '#38bdf8';
               ctx.fillRect(x + 30, p.y + 8, p.w - 60, 82);
-              // Soporte TV
               ctx.fillStyle = '#374151';
               ctx.fillRect(x + p.w / 2 - 18, p.y + 105, 36, 10);
             } else if (p.type === 'shelf') {
-              // Estantería con libros de colores
               ctx.fillStyle = '#7c2d12';
               this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 4);
               ctx.fill();
               ctx.fillStyle = '#b45309';
               ctx.fillRect(x + 3, p.y + 2, p.w - 6, 5);
-              // Soportes metálicos
-              ctx.fillStyle = '#44403c';
-              ctx.fillRect(x + 14, p.y + p.h, 8, 14);
-              ctx.fillRect(x + p.w - 22, p.y + p.h, 8, 14);
-              // Libros decorativos
               const bookColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
               for (let i = 0; i < 4; i++) {
                 ctx.fillStyle = bookColors[(i + Math.floor(p.x)) % bookColors.length];
@@ -1219,21 +1436,11 @@
               this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 5);
               ctx.fill();
             } else if (p.type === 'lamp_shade') {
-              // Pie de lámpara hasta el suelo
               ctx.fillStyle = '#ca8a04';
               ctx.fillRect(x + p.w / 2 - 5, p.y + p.h, 10, FLOOR_Y - (p.y + p.h));
               ctx.fillStyle = '#854d0e';
               this.drawRoundedRect(ctx, x + p.w / 2 - 28, FLOOR_Y - 12, 56, 12, 5);
               ctx.fill();
-              // Halo de luz cálida
-              const glow = ctx.createRadialGradient(x + p.w / 2, p.y + 30, 8, x + p.w / 2, p.y + 30, 95);
-              glow.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
-              glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
-              ctx.fillStyle = glow;
-              ctx.beginPath();
-              ctx.arc(x + p.w / 2, p.y + 30, 95, 0, Math.PI * 2);
-              ctx.fill();
-              // Pantalla de la lámpara (plataforma)
               ctx.fillStyle = '#fef08a';
               ctx.beginPath();
               ctx.moveTo(x + 12, p.y);
@@ -1245,12 +1452,86 @@
               ctx.strokeStyle = '#ca8a04';
               ctx.lineWidth = 3;
               ctx.stroke();
+            } else if (p.type === 'pot') {
+              ctx.fillStyle = '#c2410c';
+              ctx.beginPath();
+              ctx.moveTo(x + 6, p.y + 14);
+              ctx.lineTo(x + p.w - 6, p.y + 14);
+              ctx.lineTo(x + p.w - 14, p.y + p.h);
+              ctx.lineTo(x + 14, p.y + p.h);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#ea580c';
+              this.drawRoundedRect(ctx, x, p.y, p.w, 16, 5);
+              ctx.fill();
+              ctx.fillStyle = '#16a34a';
+              ctx.beginPath();
+              ctx.arc(x + p.w * 0.35, p.y - 4, 13, Math.PI, 0);
+              ctx.arc(x + p.w * 0.65, p.y - 4, 15, Math.PI, 0);
+              ctx.fill();
+            } else if (p.type === 'hedge_tunnel') {
+              ctx.fillStyle = '#5c3a21';
+              ctx.fillRect(x + 12, p.y + p.h, 14, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 26, p.y + p.h, 14, FLOOR_Y - (p.y + p.h));
+              ctx.fillStyle = '#15803d';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 16);
+              ctx.fill();
+              ctx.fillStyle = '#22c55e';
+              for (let i = 18; i < p.w - 18; i += 28) {
+                ctx.beginPath();
+                ctx.arc(x + i, p.y + 14, 15, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            } else if (p.type === 'wood_crate') {
+              ctx.fillStyle = '#b45309';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 6);
+              ctx.fill();
+              ctx.strokeStyle = '#78350f';
+              ctx.lineWidth = 3;
+              ctx.strokeRect(x + 4, p.y + 4, p.w - 8, p.h - 8);
+            } else if (p.type === 'doghouse') {
+              ctx.fillStyle = '#d97706';
+              ctx.fillRect(x + 14, p.y + 38, p.w - 28, p.h - 38);
+              ctx.fillStyle = '#291d18';
+              ctx.beginPath();
+              ctx.arc(x + p.w / 2, p.y + 92, 26, Math.PI, 0);
+              ctx.lineTo(x + p.w / 2 + 26, p.y + p.h);
+              ctx.lineTo(x + p.w / 2 - 26, p.y + p.h);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#dc2626';
+              ctx.beginPath();
+              ctx.moveTo(x - 6, p.y + 42);
+              ctx.lineTo(x + p.w / 2, p.y);
+              ctx.lineTo(x + p.w + 6, p.y + 42);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = '#991b1b';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            } else if (p.type === 'tree_branch') {
+              ctx.fillStyle = '#78350f';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 8);
+              ctx.fill();
+              ctx.fillStyle = '#22c55e';
+              ctx.beginPath();
+              ctx.arc(x + 22, p.y + 4, 14, 0, Math.PI * 2);
+              ctx.arc(x + p.w - 22, p.y + 4, 14, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (p.type === 'garden_bench' || p.type === 'wood_pergola') {
+              ctx.fillStyle = '#5c3a21';
+              ctx.fillRect(x + 12, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 24, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              ctx.fillStyle = '#92400e';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 6);
+              ctx.fill();
+              ctx.fillStyle = '#d97706';
+              ctx.fillRect(x + 4, p.y + 3, p.w - 8, 6);
             }
 
-            // Etiqueta visual de ayuda para zonas de agacharse
             if (p.label) {
-              ctx.fillStyle = 'rgba(28, 20, 16, 0.78)';
-              this.drawRoundedRect(ctx, x + p.w / 2 - 58, p.y + p.h - 26, 116, 20, 6);
+              ctx.fillStyle = 'rgba(28, 20, 16, 0.82)';
+              this.drawRoundedRect(ctx, x + p.w / 2 - 68, p.y + p.h - 26, 136, 20, 6);
               ctx.fill();
               ctx.fillStyle = '#fde68a';
               ctx.font = 'bold 11px sans-serif';
@@ -1261,16 +1542,42 @@
           });
         },
 
-        drawGoalDoor(ctx, goal, camX, time) {
+        drawGoal(ctx, goal, camX, time) {
           const x = goal.x - camX;
           if (x + goal.w < -40 || x > VIEW_W + 40) return;
+          const bounce = Math.sin(time * 4) * 3;
 
-          // Puerta de cristal hacia el jardín
+          if (goal.type === 'street_gate') {
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x - 10, goal.y - 10, 16, goal.h + 10);
+            ctx.fillRect(x + goal.w - 6, goal.y - 10, 16, goal.h + 10);
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(x + 6, goal.y, goal.w - 12, goal.h);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(x + 6, goal.y + goal.h - 32, goal.w - 12, 32);
+
+            ctx.fillStyle = '#b45309';
+            for (let bx = x + 12; bx < x + goal.w - 12; bx += 18) {
+              ctx.fillRect(bx, goal.y + 18, 8, goal.h - 18);
+            }
+            ctx.fillRect(x + 6, goal.y + 42, goal.w - 12, 10);
+            ctx.fillRect(x + 6, goal.y + 102, goal.w - 12, 10);
+
+            ctx.fillStyle = '#0284c7';
+            this.drawRoundedRect(ctx, x + 2, goal.y - 36 + bounce, goal.w - 4, 24, 8);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🏙️ LA CALLE', x + goal.w / 2, goal.y - 20 + bounce);
+            return;
+          }
+
           ctx.fillStyle = '#5c3a21';
           this.drawRoundedRect(ctx, x - 8, goal.y - 8, goal.w + 16, goal.h + 8, 8);
           ctx.fill();
 
-          // Jardín luminoso visible tras el cristal
           const gGrad = ctx.createLinearGradient(x, goal.y, x, goal.y + goal.h);
           gGrad.addColorStop(0, '#7dd3fc');
           gGrad.addColorStop(0.65, '#bbf7d0');
@@ -1278,13 +1585,11 @@
           ctx.fillStyle = gGrad;
           ctx.fillRect(x, goal.y, goal.w, goal.h);
 
-          // Sol brillante
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
           ctx.arc(x + goal.w - 24, goal.y + 26, 14, 0, Math.PI * 2);
           ctx.fill();
 
-          // Cuadrícula de la puerta
           ctx.strokeStyle = '#78350f';
           ctx.lineWidth = 4;
           ctx.strokeRect(x, goal.y, goal.w, goal.h);
@@ -1295,8 +1600,6 @@
           ctx.lineTo(x + goal.w, goal.y + goal.h / 2);
           ctx.stroke();
 
-          // Cartel "JARDÍN"
-          const bounce = Math.sin(time * 4) * 3;
           ctx.fillStyle = '#15803d';
           this.drawRoundedRect(ctx, x + 5, goal.y - 36 + bounce, goal.w - 10, 24, 8);
           ctx.fill();
@@ -1320,7 +1623,6 @@
           const bodyY = crouching ? -bodyH - 2 : -bodyH - 8;
           const step = onGround ? Math.sin(walkPhase * 12) * 4 : 3;
 
-          // Cola animada
           const tailWag = Math.sin(walkPhase * 10 + 1) * 0.35;
           ctx.save();
           ctx.translate(-bodyW / 2 + 2, bodyY + 6);
@@ -1338,30 +1640,25 @@
           ctx.stroke();
           ctx.restore();
 
-          // Patitas
           ctx.fillStyle = isCat ? '#fed7aa' : '#fef3c7';
           const legH = crouching ? 5 : 10;
           ctx.fillRect(-12 + step, -legH, 7, legH);
           ctx.fillRect(4 - step, -legH, 7, legH);
 
-          // Cuerpo
           ctx.fillStyle = isCat ? '#f97316' : '#c08457';
           this.drawRoundedRect(ctx, -bodyW / 2, bodyY, bodyW, bodyH, 9);
           ctx.fill();
 
-          // Barriguita / manchas
           ctx.fillStyle = isCat ? '#ffedd5' : '#fde68a';
           ctx.beginPath();
           ctx.ellipse(2, bodyY + bodyH - 5, bodyW * 0.32, 5, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Collar del perrito
           if (!isCat) {
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(4, bodyY + 2, 10, 5);
           }
 
-          // Cabeza
           const headX = crouching ? 10 : 7;
           const headY = crouching ? bodyY - 4 : bodyY - 12;
           const headR = crouching ? 11 : 13;
@@ -1372,7 +1669,6 @@
           ctx.fill();
 
           if (isCat) {
-            // Orejas puntiagudas de gatito
             ctx.fillStyle = '#ea580c';
             ctx.beginPath();
             ctx.moveTo(headX - 10, headY - 6);
@@ -1386,7 +1682,6 @@
             ctx.lineTo(headX + 11, headY - 6);
             ctx.fill();
 
-            // Interior rosa de orejas
             ctx.fillStyle = '#fda4af';
             ctx.beginPath();
             ctx.moveTo(headX - 8, headY - 9);
@@ -1394,7 +1689,6 @@
             ctx.lineTo(headX - 3, headY - 11);
             ctx.fill();
 
-            // Bigotes
             ctx.strokeStyle = '#7c2d12';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
@@ -1402,19 +1696,16 @@
             ctx.moveTo(headX + 8, headY + 4); ctx.lineTo(headX + 17, headY + 5);
             ctx.stroke();
           } else {
-            // Oreja caída de perrito
             ctx.fillStyle = '#78350f';
             ctx.beginPath();
             ctx.ellipse(headX - 7, headY + 2, 5.5, 10, 0.25, 0, Math.PI * 2);
             ctx.fill();
-            // Hocico claro
             ctx.fillStyle = '#fef3c7';
             ctx.beginPath();
             ctx.ellipse(headX + 8, headY + 3, 6, 4.5, 0, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Ojo expresivo
           ctx.fillStyle = '#1c1512';
           ctx.beginPath();
           ctx.arc(headX + 5, headY - 2, 2.7, 0, Math.PI * 2);
@@ -1424,7 +1715,6 @@
           ctx.arc(headX + 6, headY - 3, 1, 0, Math.PI * 2);
           ctx.fill();
 
-          // Nariz
           ctx.fillStyle = isCat ? '#fb7185' : '#1c1512';
           ctx.beginPath();
           ctx.arc(headX + 11, headY + 1, 2.3, 0, Math.PI * 2);
@@ -1443,12 +1733,10 @@
           ctx.translate(x, y);
 
           if (item.kind === 'fish') {
-            // Pez pequeño
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath();
             ctx.ellipse(2, 0, 11, 6.5, 0, 0, Math.PI * 2);
             ctx.fill();
-            // Cola
             ctx.fillStyle = '#0284c7';
             ctx.beginPath();
             ctx.moveTo(-8, 0);
@@ -1456,13 +1744,11 @@
             ctx.lineTo(-15, 6);
             ctx.closePath();
             ctx.fill();
-            // Ojo
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.arc(8, -1.5, 1.8, 0, Math.PI * 2);
             ctx.fill();
           } else if (item.kind === 'yarn') {
-            // Ovillo de lana
             ctx.fillStyle = '#ec4899';
             ctx.beginPath();
             ctx.arc(0, 0, 11, 0, Math.PI * 2);
@@ -1475,14 +1761,12 @@
             ctx.beginPath();
             ctx.arc(3, 2, 6, 3.2, 5.8);
             ctx.stroke();
-            // Hilo suelto
             ctx.strokeStyle = '#ec4899';
             ctx.beginPath();
             ctx.moveTo(8, 7);
             ctx.quadraticCurveTo(15, 10, 13, 15);
             ctx.stroke();
           } else {
-            // Hueso (normal o dorado)
             const isGold = item.kind === 'gold_bone';
             ctx.fillStyle = isGold ? '#facc15' : '#fefce8';
             ctx.strokeStyle = isGold ? '#a16207' : '#a8a29e';
@@ -1515,7 +1799,6 @@
           const wiggle = Math.sin(time * 16 + en.x) * 2.5;
 
           if (en.type === 'beetle') {
-            // Patitas
             ctx.strokeStyle = '#1e1b4b';
             ctx.lineWidth = 2;
             for (let i = -10; i <= 10; i += 10) {
@@ -1524,24 +1807,20 @@
               ctx.lineTo(i + wiggle, 0);
               ctx.stroke();
             }
-            // Caparazón brillante
             ctx.fillStyle = '#4338ca';
             ctx.beginPath();
             ctx.arc(0, -6, 15, Math.PI, 0);
             ctx.closePath();
             ctx.fill();
-            // Brillo
             ctx.fillStyle = '#818cf8';
             ctx.beginPath();
             ctx.ellipse(-4, -14, 5, 2.5, -0.3, 0, Math.PI * 2);
             ctx.fill();
-            // Ojos
             ctx.fillStyle = '#fde047';
             ctx.beginPath();
             ctx.arc(10, -10, 2.3, 0, Math.PI * 2);
             ctx.fill();
-          } else {
-            // Araña
+          } else if (en.type === 'spider') {
             ctx.strokeStyle = '#18181b';
             ctx.lineWidth = 2.2;
             for (let i = -1; i <= 1; i += 2) {
@@ -1553,16 +1832,55 @@
                 ctx.stroke();
               }
             }
-            // Cuerpo peludo
             ctx.fillStyle = '#27272a';
             ctx.beginPath();
             ctx.ellipse(0, -11, 12, 9, 0, 0, Math.PI * 2);
             ctx.fill();
-            // Ojos rojos
             ctx.fillStyle = '#ef4444';
             ctx.beginPath();
             ctx.arc(5, -12, 2.2, 0, Math.PI * 2);
             ctx.arc(9, -11, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (en.type === 'snail') {
+            ctx.fillStyle = '#fde047';
+            this.drawRoundedRect(ctx, -16, -8, 32, 8, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(10, -8); ctx.lineTo(14, -16);
+            ctx.moveTo(6, -8); ctx.lineTo(8, -16);
+            ctx.stroke();
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(-2, -13, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(-2, -13, 6, 0, Math.PI * 1.6);
+            ctx.stroke();
+          } else if (en.type === 'bee') {
+            const wingY = -18 + Math.sin(time * 42) * 4;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            ctx.ellipse(-2, wingY, 7, 5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.ellipse(0, -11, 14, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1c1917';
+            ctx.fillRect(-6, -19, 4, 16);
+            ctx.fillRect(2, -19, 4, 16);
+            ctx.beginPath();
+            ctx.moveTo(-14, -11);
+            ctx.lineTo(-20, -11);
+            ctx.lineTo(-14, -8);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(9, -13, 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -1585,12 +1903,17 @@
         slotsContainer: document.getElementById('slotsContainer'),
         charOverlay: document.getElementById('charOverlay'),
         charSlotLabel: document.getElementById('charSlotLabel'),
+        btnPickLvl1: document.getElementById('btnPickLvl1'),
+        btnPickLvl2: document.getElementById('btnPickLvl2'),
         dialogueBox: document.getElementById('dialogueBox'),
         dialogueSpeaker: document.getElementById('dialogueSpeaker'),
         dialogueStep: document.getElementById('dialogueStep'),
         dialogueText: document.getElementById('dialogueText'),
         completeOverlay: document.getElementById('completeOverlay'),
+        completeTitle: document.getElementById('completeTitle'),
         completeSubtitle: document.getElementById('completeSubtitle'),
+        completeNextHint: document.getElementById('completeNextHint'),
+        btnNextLevel: document.getElementById('btnNextLevel'),
         statScore: document.getElementById('statScore'),
         statItems: document.getElementById('statItems'),
         statBugs: document.getElementById('statBugs'),
@@ -1599,9 +1922,10 @@
       };
 
       const Game = {
-        state: 'MENU', // MENU, CHAR_SELECT, PLAYING, DIALOGUE, COMPLETE, GAME_OVER
+        state: 'MENU',
         activeSlot: 0,
-        slotBaseScore: 0,
+        slotData: null,
+        selectedLevelNum: 1,
         charId: 'cat',
         level: null,
         player: null,
@@ -1629,15 +1953,20 @@
             const c = document.getElementById(canvasId);
             const pctx = c.getContext('2d');
             pctx.clearRect(0, 0, c.width, c.height);
-            Renderer.drawPuppy(pctx, charId, 28, 22, 40, 44, 1, false, 0.3, true, false);
+            Renderer.drawPuppy(pctx, charId, 28, 20, 40, 44, 1, false, 0.3, true, false);
           };
           drawPrev('previewCat', 'cat');
           drawPrev('previewDog', 'dog');
         },
 
         bindUI() {
-          document.getElementById('pickCat').addEventListener('click', () => this.startLevel('cat'));
-          document.getElementById('pickDog').addEventListener('click', () => this.startLevel('dog'));
+          UI.btnPickLvl1.addEventListener('click', () => this.selectLevelTab(1));
+          UI.btnPickLvl2.addEventListener('click', () => {
+            if (!UI.btnPickLvl2.disabled) this.selectLevelTab(2);
+          });
+
+          document.getElementById('pickCat').addEventListener('click', () => this.startLevel(this.selectedLevelNum, 'cat'));
+          document.getElementById('pickDog').addEventListener('click', () => this.startLevel(this.selectedLevelNum, 'dog'));
           document.getElementById('btnBackToSlots').addEventListener('click', () => this.openMenu());
           document.getElementById('btnPauseMenu').addEventListener('click', () => this.openMenu());
           document.getElementById('btnMute').addEventListener('click', (e) => {
@@ -1645,11 +1974,23 @@
             e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
           });
           UI.dialogueBox.addEventListener('click', () => this.advanceDialogue());
-          document.getElementById('btnReplaySame').addEventListener('click', () => this.startLevel(this.charId));
+          UI.btnNextLevel.addEventListener('click', () => {
+            this.selectedLevelNum = 2;
+            this.openCharSelect();
+          });
+          document.getElementById('btnReplaySame').addEventListener('click', () => this.startLevel(this.level.id, this.charId));
           document.getElementById('btnSwitchChar').addEventListener('click', () => this.openCharSelect());
           document.getElementById('btnCompleteMenu').addEventListener('click', () => this.openMenu());
-          document.getElementById('btnRetry').addEventListener('click', () => this.startLevel(this.charId));
+          document.getElementById('btnRetry').addEventListener('click', () => this.startLevel(this.level.id, this.charId));
           document.getElementById('btnGameOverMenu').addEventListener('click', () => this.openMenu());
+        },
+
+        selectLevelTab(lvlNum) {
+          this.selectedLevelNum = lvlNum;
+          UI.btnPickLvl1.classList.toggle('active', lvlNum === 1);
+          UI.btnPickLvl2.classList.toggle('active', lvlNum === 2);
+          const lvlName = lvlNum === 1 ? 'Nivel 1: El Salón de Casa' : 'Nivel 2: El Jardín Soleado';
+          UI.charSlotLabel.textContent = `Partida ${this.activeSlot + 1} · ${lvlName}`;
         },
 
         hideAllOverlays() {
@@ -1678,8 +2019,14 @@
             const card = document.createElement('div');
             card.className = 'slot-card';
 
+            const unlockedLvl = slot ? slot.unlockedLevel : 1;
+            const playableLvl = Math.min(MAX_AVAILABLE_LEVEL, unlockedLvl);
+            const statusText = unlockedLvl > MAX_AVAILABLE_LEVEL
+              ? `<strong>Capítulo ${unlockedLvl} listo</strong> (Fases 1-${MAX_AVAILABLE_LEVEL} completadas)`
+              : `<strong>Fase desbloqueada: Nivel ${playableLvl}</strong>`;
+
             const infoHtml = slot
-              ? `<strong>Nivel ${slot.level}</strong> · ⭐ ${slot.score} pts<br>Último: ${slot.lastChar === 'cat' ? '🐱 Milo' : '🐶 Toby'}<br><small>Guardado: ${slot.updatedAt || 'Hoy'}</small>`
+              ? `${statusText}<br>⭐ ${slot.score} pts · Último: ${slot.lastChar === 'cat' ? '🐱 Milo' : '🐶 Toby'}<br><small>Guardado: ${slot.updatedAt}</small>`
               : `<em>Ranura vacía</em><br><small>Lista para empezar</small>`;
 
             card.innerHTML = `
@@ -1697,7 +2044,8 @@
               btnCont.onclick = () => {
                 SoundFX.init();
                 this.activeSlot = idx;
-                this.slotBaseScore = slot.score || 0;
+                this.slotData = slot;
+                this.selectedLevelNum = playableLvl;
                 this.openCharSelect();
               };
               actions.appendChild(btnCont);
@@ -1708,8 +2056,8 @@
               btnNew.onclick = () => {
                 SoundFX.init();
                 this.activeSlot = idx;
-                this.slotBaseScore = 0;
-                SaveManager.saveSlot(idx, { level: 1, score: 0, lastChar: 'cat', completedLevel1: false });
+                this.slotData = SaveManager.resetSlot(idx);
+                this.selectedLevelNum = 1;
                 this.openCharSelect();
               };
               actions.appendChild(btnNew);
@@ -1720,7 +2068,8 @@
               btnStart.onclick = () => {
                 SoundFX.init();
                 this.activeSlot = idx;
-                this.slotBaseScore = 0;
+                this.slotData = SaveManager.resetSlot(idx);
+                this.selectedLevelNum = 1;
                 this.openCharSelect();
               };
               actions.appendChild(btnStart);
@@ -1734,16 +2083,25 @@
           Input.clearAll();
           this.state = 'CHAR_SELECT';
           this.hideAllOverlays();
-          UI.charSlotLabel.textContent = `Partida ${this.activeSlot + 1} · Nivel 1: El Salón de Casa`;
+
+          // Sincronizar siempre con lo último almacenado en localStorage
+          const freshSlot = SaveManager.getSlot(this.activeSlot) || this.slotData;
+          if (freshSlot) this.slotData = freshSlot;
+
+          const unlocked = (this.slotData && this.slotData.unlockedLevel) || 1;
+          UI.btnPickLvl2.disabled = unlocked < 2;
+          UI.btnPickLvl2.textContent = unlocked >= 2 ? '🌿 Nivel 2: El Jardín' : '🔒 Nivel 2: El Jardín';
+          this.selectLevelTab(this.selectedLevelNum > unlocked ? 1 : this.selectedLevelNum);
+
           UI.charOverlay.classList.remove('hidden');
         },
 
-        startLevel(charId) {
+        startLevel(levelNum, charId) {
           SoundFX.init();
           Input.clearAll();
           this.charId = charId;
-          this.level = buildLevel1(charId);
-          this.score = this.slotBaseScore;
+          this.level = levelNum === 2 ? buildLevel2(charId) : buildLevel1(charId);
+          this.score = (this.slotData && this.slotData.score) ? this.slotData.score : 0;
           this.itemsCollected = 0;
           this.bugsSquashed = 0;
           this.particles = [];
@@ -1778,7 +2136,7 @@
           const ch = CHARACTERS[this.charId];
           UI.hudHearts.textContent = '❤️'.repeat(Math.max(0, this.player.hearts)) + '🖤'.repeat(Math.max(0, 3 - this.player.hearts));
           UI.hudChar.textContent = `${ch.emoji} ${ch.name}`;
-          UI.hudLevel.textContent = 'Nivel 1: El Salón';
+          UI.hudLevel.textContent = this.level.shortName;
           UI.hudScore.textContent = `⭐ ${this.score}`;
         },
 
@@ -1822,7 +2180,6 @@
 
           if (p.invulnTimer > 0) p.invulnTimer -= dt;
 
-          // Agacharse (ajustando hitbox manteniendo los pies en el suelo)
           const wantCrouch = Input.isHeld('down') && p.onGround;
           if (wantCrouch && !p.crouching) {
             p.crouching = true;
@@ -1836,7 +2193,6 @@
             p.w = 40;
           }
 
-          // Movimiento horizontal
           const moveDir = (Input.isHeld('right') ? 1 : 0) - (Input.isHeld('left') ? 1 : 0);
           const maxSpd = p.crouching ? cfg.crouchSpeed : cfg.speed;
           const accel = p.onGround ? cfg.accel : cfg.airAccel;
@@ -1845,14 +2201,13 @@
             p.facing = moveDir;
             p.vx += moveDir * accel * dt;
             if (Math.abs(p.vx) > maxSpd) p.vx = moveDir * maxSpd;
-            p.walkPhase += dt * (p.crouching ? 0.65 : 1.15);
+            p.walkPhase += dt * (p.crouching ? 0.72 : 1.15);
           } else {
             const friction = p.onGround ? 1900 : 600;
             if (Math.abs(p.vx) <= friction * dt) p.vx = 0;
             else p.vx -= Math.sign(p.vx) * friction * dt;
           }
 
-          // Coyote time y Jump buffer
           if (p.onGround) p.coyoteTimer = 0.1;
           else p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
 
@@ -1878,14 +2233,12 @@
             this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#fef3c7', 6);
           }
 
-          // Gravedad (corte suave de salto si se suelta el botón antes de tiempo)
           p.vy += cfg.gravity * dt;
           if (!Input.isHeld('jump') && p.vy < -220) {
             p.vy += cfg.gravity * 0.7 * dt;
           }
           if (p.vy > 900) p.vy = 900;
 
-          // Colisión Horizontal con plataformas sólidas
           p.x += p.vx * dt;
           if (p.x < 0) { p.x = 0; p.vx = 0; }
           if (p.x + p.w > this.level.width) { p.x = this.level.width - p.w; p.vx = 0; }
@@ -1899,14 +2252,12 @@
             }
           }
 
-          // Colisión Vertical
           const prevBottom = p.y + p.h;
           p.y += p.vy * dt;
           p.onGround = false;
 
           for (const plat of this.level.platforms) {
             if (plat.oneWay) {
-              // Solo aterriza si cae desde arriba
               if (p.vy >= 0 && prevBottom <= plat.y + 8 && this.rectsOverlap(p, plat)) {
                 p.y = plat.y - p.h;
                 p.vy = 0;
@@ -1926,7 +2277,6 @@
             }
           }
 
-          // Recoger coleccionables
           for (const item of this.level.collectibles) {
             if (item.collected) continue;
             const dx = (p.x + p.w / 2) - item.x;
@@ -1942,18 +2292,20 @@
             }
           }
 
-          // Actualizar enemigos (patrulla + aplastar o dañar)
           for (const en of this.level.enemies) {
             if (!en.alive) continue;
             en.x += en.vx * dt;
             if (en.x <= en.minX) { en.x = en.minX; en.vx = Math.abs(en.vx); }
             if (en.x + en.w >= en.maxX) { en.x = en.maxX - en.w; en.vx = -Math.abs(en.vx); }
+            if (en.type === 'bee') {
+              en.y = en.baseY + Math.sin(this.time * 4.5 + en.x * 0.02) * en.flyAmp;
+            }
 
             if (this.rectsOverlap(p, en)) {
-              const stomping = p.vy > 0 && (prevBottom <= en.y + en.h * 0.55);
+              const stomping = p.vy > 0 && (prevBottom <= en.y + en.h * 0.58);
               if (stomping) {
                 en.alive = false;
-                p.vy = -420; // Rebote tras aplastar
+                p.vy = -425;
                 this.score += 200;
                 this.bugsSquashed++;
                 SoundFX.stomp();
@@ -1976,13 +2328,11 @@
             }
           }
 
-          // Comprobar meta (Puerta hacia el jardín)
           if (this.rectsOverlap(p, this.level.goal)) {
             this.triggerDialogue();
             return;
           }
 
-          // Cámara suave siguiendo al cachorro
           const targetCam = Math.max(0, Math.min(this.level.width - VIEW_W, p.x - VIEW_W * 0.36));
           this.camX += (targetCam - this.camX) * Math.min(1, dt * 8);
         },
@@ -1991,7 +2341,6 @@
           Input.clearAll();
           this.state = 'DIALOGUE';
           UI.touchControls.classList.add('hidden');
-          // Colocar al jugador frente a la puerta mirando a su hermano
           this.player.crouching = false;
           this.player.h = 44;
           this.player.y = FLOOR_Y - 44;
@@ -2000,7 +2349,7 @@
           this.player.vx = 0;
           this.player.vy = 0;
 
-          this.dialogueLines = getEndingDialogue(this.charId);
+          this.dialogueLines = getEndingDialogue(this.level.id, this.charId);
           this.dialogueIdx = 0;
           UI.dialogueBox.classList.remove('hidden');
           this.showCurrentDialogue();
@@ -2030,19 +2379,27 @@
           UI.dialogueBox.classList.add('hidden');
           SoundFX.win();
 
-          // Guardado automático en la ranura elegida
-          this.slotBaseScore = this.score;
-          SaveManager.saveSlot(this.activeSlot, {
-            level: 2,
+          // Guarda nivel máximo desbloqueado y mejor puntuación sin perder progreso previo
+          this.slotData = SaveManager.saveSlot(this.activeSlot, {
+            unlockedLevel: this.level.id + 1,
             score: this.score,
-            lastChar: this.charId,
-            completedLevel1: true
+            lastChar: this.charId
           });
 
+          UI.completeTitle.textContent = `🎉 ¡${this.level.shortName} Completado!`;
           UI.completeSubtitle.textContent = `Progreso guardado automáticamente en la Partida ${this.activeSlot + 1}`;
-          UI.statScore.textContent = this.score;
+          UI.statScore.textContent = this.slotData.score;
           UI.statItems.textContent = this.itemsCollected;
           UI.statBugs.textContent = this.bugsSquashed;
+
+          if (this.level.id === 1) {
+            UI.btnNextLevel.classList.remove('hidden');
+            UI.completeNextHint.innerHTML = '¡Has desbloqueado el <strong>Nivel 2: El Jardín</strong>!';
+          } else {
+            UI.btnNextLevel.classList.add('hidden');
+            UI.completeNextHint.innerHTML = '¡Progreso guardado! Cuando añadamos el <strong>Nivel 3: La Calle</strong> lo tendrás desbloqueado automáticamente.';
+          }
+
           UI.completeOverlay.classList.remove('hidden');
         },
 
@@ -2074,16 +2431,14 @@
           ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
           if (!this.level) {
-            // Fondo decorativo animado en el menú
-            Renderer.drawBackground(ctx, (this.time * 22) % 1200, 3150, this.time);
+            Renderer.drawBackground(ctx, 'garden', (this.time * 24) % 1400, this.time);
             return;
           }
 
-          Renderer.drawBackground(ctx, this.camX, this.level.width, this.time);
+          Renderer.drawBackground(ctx, this.level.theme, this.camX, this.time);
           Renderer.drawPlatforms(ctx, this.level.platforms, this.camX);
-          Renderer.drawGoalDoor(ctx, this.level.goal, this.camX, this.time);
+          Renderer.drawGoal(ctx, this.level.goal, this.camX, this.time);
 
-          // Hermano esperando junto a la puerta del jardín
           const siblingId = this.charId === 'cat' ? 'dog' : 'cat';
           Renderer.drawPuppy(
             ctx,
@@ -2099,11 +2454,9 @@
             false
           );
 
-          // Coleccionables y enemigos
           this.level.collectibles.forEach(item => Renderer.drawCollectible(ctx, item, this.camX, this.time));
           this.level.enemies.forEach(en => Renderer.drawEnemy(ctx, en, this.camX, this.time));
 
-          // Jugador
           if (this.player) {
             const p = this.player;
             const blink = p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0;
@@ -2122,7 +2475,6 @@
             );
           }
 
-          // Partículas
           this.particles.forEach((pt) => {
             ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
             ctx.fillStyle = pt.color;
@@ -2132,7 +2484,6 @@
           });
           ctx.globalAlpha = 1;
 
-          // Textos flotantes de puntos
           this.popups.forEach((pop) => {
             ctx.globalAlpha = Math.min(1, pop.life * 1.6);
             ctx.font = 'bold 15px sans-serif';
