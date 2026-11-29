@@ -315,6 +315,87 @@
       ctx.closePath();
     },
 
+    drawOwner(ctx, ox, oy, facing = 1, walkBob = 0) {
+      ctx.save();
+      ctx.translate(ox, oy - walkBob);
+      ctx.scale(facing, 1);
+
+      // Piernas y zapatos
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(-10, -34, 8, 30);
+      ctx.fillRect(2, -34, 8, 30);
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(-11, -5, 11, 5);
+      ctx.fillRect(2, -5, 11, 5);
+
+      // Camiseta verde con borde
+      ctx.fillStyle = '#059669';
+      this.drawRoundedRect(ctx, -13, -72, 26, 40, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#064e3b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Cuello y cabeza con tono cálido más oscuro para contrastar con la pared
+      ctx.fillStyle = '#d28b54';
+      ctx.fillRect(-4, -76, 8, 6);
+
+      ctx.beginPath();
+      ctx.arc(0, -87, 13.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Cabello castaño oscuro
+      ctx.fillStyle = '#3b1f0e';
+      ctx.beginPath();
+      ctx.arc(0, -90, 14, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.lineTo(10, -86);
+      ctx.lineTo(-10, -86);
+      ctx.closePath();
+      ctx.fill();
+      // Patilla
+      ctx.fillRect(-13, -90, 5, 9);
+
+      // Ceja
+      ctx.strokeStyle = '#3b1f0e';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(2, -92);
+      ctx.lineTo(8, -92);
+      ctx.stroke();
+
+      // Ojo con brillo
+      ctx.fillStyle = '#1c1512';
+      ctx.beginPath();
+      ctx.arc(5, -88, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(5.6, -88.7, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nariz
+      ctx.strokeStyle = '#854d0e';
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(10, -87);
+      ctx.lineTo(13, -84);
+      ctx.lineTo(10, -83);
+      ctx.stroke();
+
+      // Boca sonriente
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(6, -81, 4, 0.15, Math.PI * 0.78);
+      ctx.stroke();
+
+      ctx.restore();
+    },
+
     drawBackground(ctx, theme, camX, time) {
       if (theme === 'garden') {
         this.drawGardenBackground(ctx, camX, time);
@@ -519,7 +600,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
 
-      // Edificios de ciudad en parallax (0.45)
       const buildings = [
         { x: 60, w: 210, h: 270, c: '#f87171' },
         { x: 300, w: 240, h: 320, c: '#fbbf24' },
@@ -539,7 +619,6 @@
         ctx.strokeStyle = 'rgba(0,0,0,0.18)';
         ctx.lineWidth = 3;
         ctx.strokeRect(sx, FLOOR_Y - b.h, b.w, b.h);
-        // Ventanas
         ctx.fillStyle = '#fef9c3';
         for (let wy = FLOOR_Y - b.h + 24; wy < FLOOR_Y - 50; wy += 44) {
           for (let wx = sx + 22; wx < sx + b.w - 30; wx += 44) {
@@ -548,7 +627,6 @@
         }
       });
 
-      // Farolas urbanas
       const lampStep = 360;
       const lOff = -(camX * 0.85) % lampStep;
       for (let x = lOff; x < VIEW_W + lampStep; x += lampStep) {
@@ -560,13 +638,11 @@
         ctx.fill();
       }
 
-      // Acera y calzada de asfalto
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(0, FLOOR_Y - 12, VIEW_W, 12);
       ctx.fillStyle = '#475569';
       ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
 
-      // Líneas blancas discontinuas de carretera
       const dashStep = 110;
       const dOff = -camX % dashStep;
       ctx.fillStyle = '#f8fafc';
@@ -583,7 +659,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
 
-      // Colinas suaves
       ctx.fillStyle = '#6ee7b7';
       for (let i = 0; i < 6; i++) {
         const hx = i * 360 - (camX * 0.28) % 360 - 120;
@@ -592,7 +667,6 @@
         ctx.fill();
       }
 
-      // Árboles frondosos del parque
       const trees = [160, 580, 990, 1420, 1890, 2360, 2850, 3360, 3920, 4480];
       trees.forEach((tx) => {
         const sx = tx - camX * 0.5;
@@ -607,7 +681,6 @@
         ctx.fill();
       });
 
-      // Suelo de césped y camino de tierra
       ctx.fillStyle = '#15803d';
       ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
       ctx.fillStyle = '#22c55e';
@@ -617,14 +690,12 @@
     },
 
     drawStationBackground(ctx, camX, time) {
-      // Cubierta abovedada de la estación de tren
       const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
       bg.addColorStop(0, '#1e293b');
       bg.addColorStop(1, '#475569');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
 
-      // Arcos metálicos y cristaleras
       const archStep = 320;
       const aOff = -(camX * 0.45) % archStep;
       for (let x = aOff - archStep; x < VIEW_W + archStep; x += archStep) {
@@ -642,7 +713,6 @@
         ctx.fillRect(x + 262, 195, 16, FLOOR_Y - 195);
       }
 
-      // Relojes de estación colgantes
       [480, 1480, 2480].forEach((cx) => {
         const sx = cx - camX * 0.55;
         if (sx < -60 || sx > VIEW_W + 60) return;
@@ -661,7 +731,6 @@
         ctx.stroke();
       });
 
-      // Andén de piedra con línea amarilla de seguridad
       ctx.fillStyle = '#64748b';
       ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
       ctx.fillStyle = '#facc15';
@@ -814,7 +883,6 @@
           ctx.fillRect(x, p.y + 18, p.w, 8);
         } else if (p.type === 'parked_car' || p.type === 'delivery_van') {
           const isVan = p.type === 'delivery_van';
-          // Ruedas hasta el suelo (hueco libre entre ejes para pasar agachado)
           ctx.fillStyle = '#0f172a';
           ctx.beginPath();
           ctx.arc(x + 42, FLOOR_Y - 18, 18, 0, Math.PI * 2);
@@ -825,7 +893,6 @@
           ctx.arc(x + 42, FLOOR_Y - 18, 8, 0, Math.PI * 2);
           ctx.arc(x + p.w - 42, FLOOR_Y - 18, 8, 0, Math.PI * 2);
           ctx.fill();
-          // Carrocería
           ctx.fillStyle = isVan ? '#f8fafc' : '#ef4444';
           this.drawRoundedRect(ctx, x, p.y + (isVan ? 0 : 22), p.w, p.h - (isVan ? 0 : 22), 12);
           ctx.fill();
@@ -834,7 +901,6 @@
             this.drawRoundedRect(ctx, x + 42, p.y, p.w - 84, 32, 10);
             ctx.fill();
           }
-          // Ventanillas
           ctx.fillStyle = '#bae6fd';
           ctx.fillRect(x + 52, p.y + 8, p.w - 104, 20);
         } else if (p.type === 'awning') {
@@ -900,7 +966,6 @@
       const bounce = Math.sin(time * 4) * 3;
 
       if (goal.type === 'train_reunion') {
-        // Tren de pasajeros y el dueño esperando en el andén
         ctx.fillStyle = '#1d4ed8';
         this.drawRoundedRect(ctx, x + 24, goal.y - 20, 170, goal.h + 20, 14);
         ctx.fill();
@@ -910,19 +975,8 @@
         ctx.fillRect(x + 42, goal.y + 8, 52, 46);
         ctx.fillRect(x + 112, goal.y + 8, 52, 46);
 
-        // Dibujar al Dueño sonriendo en el andén
-        const ox = x + 16;
-        const oy = FLOOR_Y;
-        ctx.fillStyle = '#2563eb';
-        ctx.fillRect(ox - 10, oy - 34, 8, 34);
-        ctx.fillRect(ox + 2, oy - 34, 8, 34);
-        ctx.fillStyle = '#10b981';
-        this.drawRoundedRect(ctx, ox - 13, oy - 72, 26, 40, 6);
-        ctx.fill();
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath();
-        ctx.arc(ox, oy - 84, 12, 0, Math.PI * 2);
-        ctx.fill();
+        // Dueño mirando hacia Milo y Toby con rostro detallado
+        this.drawOwner(ctx, x + 16, FLOOR_Y, -1, 0);
 
         ctx.fillStyle = '#f59e0b';
         this.drawRoundedRect(ctx, x - 6, goal.y - 46 + bounce, 130, 24, 8);
@@ -987,7 +1041,6 @@
         return;
       }
 
-      // Puerta al jardín (Nivel 1)
       ctx.fillStyle = '#5c3a21';
       this.drawRoundedRect(ctx, x - 8, goal.y - 8, goal.w + 16, goal.h + 8, 8);
       ctx.fill();
@@ -1056,7 +1109,6 @@
         ctx.ellipse(2, bodyY + bodyH - 5, bodyW * 0.32, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Toby Cocker Spaniel Tricolor
         ctx.fillStyle = '#18181b';
         ctx.fillRect(-12 + step, -legH, 7, legH * 0.45);
         ctx.fillRect(4 - step, -legH, 7, legH * 0.45);
@@ -1294,7 +1346,6 @@
         ctx.fillRect(-6, -19, 4, 16);
         ctx.fillRect(2, -19, 4, 16);
       } else if (en.type === 'mouse') {
-        // Ratón urbano rápido
         ctx.strokeStyle = '#f472b6';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -1315,7 +1366,6 @@
         ctx.arc(11, -9, 2, 0, Math.PI * 2);
         ctx.fill();
       } else if (en.type === 'pigeon') {
-        // Paloma voladora
         const flap = Math.sin(time * 30) * 6;
         ctx.fillStyle = '#94a3b8';
         ctx.beginPath();
@@ -1332,7 +1382,6 @@
         ctx.lineTo(13, -7);
         ctx.fill();
       } else if (en.type === 'squirrel') {
-        // Ardilla del parque con cola esponjosa
         ctx.fillStyle = '#b45309';
         ctx.beginPath();
         ctx.arc(-11, -14, 9, 0, Math.PI * 2);
@@ -1408,6 +1457,7 @@
     popups: [],
     dialogueLines: [],
     dialogueIdx: 0,
+    introTimer: 0,
     time: 0,
     lastTimestamp: 0,
     loadingTimer: null,
@@ -1599,12 +1649,10 @@
 
     startIntroCinematic() {
       Input.clearAll();
-      this.state = 'INTRO';
+      this.state = 'INTRO_ANIM';
+      this.introTimer = 0;
       this.hideAllOverlays();
-      this.dialogueLines = INTRO_STORY_LINES;
-      this.dialogueIdx = 0;
-      UI.dialogueBox.classList.remove('hidden');
-      this.showCurrentDialogue();
+      SoundFX.beep(440, 0.08, 'triangle', 0.08, 320);
     },
 
     openCharSelect() {
@@ -1972,10 +2020,55 @@
     drawScene() {
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-      if (this.state === 'INTRO') {
+      if (this.state === 'INTRO_ANIM' || this.state === 'INTRO') {
         Renderer.drawBackground(ctx, 'living_room', 120, this.time);
+
+        // Puerta de salida a la derecha de la escena
+        const doorX = 740;
+        ctx.fillStyle = '#5c3a21';
+        Renderer.drawRoundedRect(ctx, doorX - 8, FLOOR_Y - 148, 96, 148, 8);
+        ctx.fill();
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(doorX, FLOOR_Y - 140, 80, 140);
+
+        const t = this.state === 'INTRO_ANIM' ? this.introTimer : 3.0;
+
+        // Dueño caminando rápido hacia la puerta y saliendo (0s a 2.2s)
+        if (t < 2.2) {
+          const ownerX = 480 + t * 145;
+          const walkBob = Math.abs(Math.sin(t * 14)) * 3;
+          Renderer.drawOwner(ctx, ownerX, FLOOR_Y, 1, walkBob);
+        }
+
+        // Gorra favorita cayendo al suelo y quedándose en la alfombra
+        const capX = 645;
+        let capY = FLOOR_Y - 8;
+        if (t < 0.7) {
+          capY = FLOOR_Y - 94;
+        } else if (t < 1.25) {
+          const fallP = (t - 0.7) / 0.55;
+          capY = (FLOOR_Y - 94) + fallP * fallP * 86;
+        }
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(capX, capY, 11, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(capX, capY - 3, 17, 4);
+
+        // Milo y Toby mirando la gorra y conversando
         Renderer.drawPuppy(ctx, 'cat', 360, FLOOR_Y - 44, 44, 48, 1, false, this.time * 1.1, true, false);
-        Renderer.drawPuppy(ctx, 'dog', 460, FLOOR_Y - 44, 44, 48, -1, false, this.time * 1.4, true, false);
+        Renderer.drawPuppy(ctx, 'dog', 455, FLOOR_Y - 44, 44, 48, 1, false, this.time * 1.4, true, false);
+
+        // Partículas del impacto de la gorra
+        this.particles.forEach((pt) => {
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
         return;
       }
 
@@ -2051,9 +2144,25 @@
       this.lastTimestamp = timestamp;
       this.time += dt;
 
-      if (this.state === 'PLAYING') {
+      if (this.state === 'INTRO_ANIM') {
+        this.introTimer += dt;
+        // Sonido sutil y chispas cuando cae la gorra al suelo (segundo 1.25)
+        if (this.introTimer >= 1.25 && this.introTimer - dt < 1.25) {
+          SoundFX.beep(260, 0.1, 'sine', 0.1, 180);
+          this.spawnParticles(645, FLOOR_Y - 6, '#38bdf8', 7);
+        }
+        // Al terminar los 2.8s de animación, arranca el diálogo de Milo y Toby
+        if (this.introTimer >= 2.8) {
+          this.state = 'INTRO';
+          this.dialogueLines = INTRO_STORY_LINES;
+          this.dialogueIdx = 0;
+          UI.dialogueBox.classList.remove('hidden');
+          this.showCurrentDialogue();
+        }
+      } else if (this.state === 'PLAYING') {
         this.updatePlaying(dt);
       }
+
       this.updateEffects(dt);
       this.drawScene();
 
