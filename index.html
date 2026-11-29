@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Aventuras de Cachorros — Nivel 1: El Salón de Casa</title>
+  <style>
+    :root {
+      --bg-dark: #1c1512;
+      --panel-bg: rgba(34, 25, 20, 0.92);
+      --panel-border: #d9a066;
+      --accent-cat: #f59e0b;
+      --accent-dog: #c08457;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --text-light: #fff7ed;
+      --text-muted: #d6c5b3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--text-light);
+      touch-action: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2d211b 0%, #16100d 100%);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: auto;
+    }
+
+    /* ==================== OVERLAYS & MENUS ==================== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(20, 14, 11, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3.8vw, 2.4rem);
+      color: #fde68a;
+      text-shadow: 0 3px 0 #78350f;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      color: #fed7aa;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Save Slots */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .slot-card {
+      background: rgba(255, 247, 237, 0.06);
+      border: 2px solid rgba(217, 160, 102, 0.4);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .slot-card:hover {
+      border-color: #fbbf24;
+      transform: translateY(-2px);
+    }
+
+    .slot-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fde68a;
+    }
+
+    .slot-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slot-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #1c1512;
+      background: #fbbf24;
+      box-shadow: 0 3px 0 #b45309;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45309; }
+
+    .btn-primary { background: #34d399; box-shadow: 0 3px 0 #047857; color: #052e16; }
+    .btn-secondary { background: #e5e7eb; box-shadow: 0 3px 0 #6b7280; color: #1f2937; }
+    .btn-danger { background: #f87171; box-shadow: 0 3px 0 #991b1b; color: #450a0a; }
+    .btn-cat { background: #fb923c; box-shadow: 0 3px 0 #9a3412; color: #431407; }
+    .btn-dog { background: #d6a271; box-shadow: 0 3px 0 #78350f; color: #2b1406; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Character Selection */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .char-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .char-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .char-card.cat:hover { border-color: var(--accent-cat); }
+    .char-card.dog:hover { border-color: var(--accent-dog); }
+
+    .char-preview {
+      width: 96px;
+      height: 80px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .char-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .char-trait {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .stat-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-row span {
+      width: 68px;
+      color: var(--text-muted);
+    }
+
+    .stat-bar {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* ==================== HUD ==================== */
+    #hud {
+      position: absolute;
+      top: env(safe-area-inset-top, 10px);
+      left: 0;
+      right: 0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(24, 17, 13, 0.72);
+      border: 2px solid rgba(217, 160, 102, 0.55);
+      border-radius: 14px;
+      padding: 6px 12px;
+      pointer-events: auto;
+      backdrop-filter: blur(4px);
+    }
+
+    .hearts {
+      display: flex;
+      gap: 4px;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .hud-stat {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ==================== DIALOGUE BOX ==================== */
+    #dialogueBox {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 720px);
+      background: rgba(28, 20, 16, 0.95);
+      border: 3px solid #fbbf24;
+      border-radius: 18px;
+      padding: 16px 20px;
+      z-index: 25;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .dialogue-speaker {
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 2px 10px;
+      border-radius: 99px;
+      color: #1c1512;
+    }
+
+    .dialogue-text {
+      font-size: clamp(0.95rem, 2.3vw, 1.12rem);
+      line-height: 1.45;
+      color: var(--text-light);
+      min-height: 44px;
+    }
+
+    .dialogue-hint {
+      text-align: right;
+      font-size: 0.78rem;
+      color: #fde68a;
+      margin-top: 6px;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* ==================== VIRTUAL TOUCH CONTROLS ==================== */
+    #touchControls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
+    }
+
+    .touch-cluster {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .touch-dpad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .touch-row {
+      display: flex;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .tbtn {
+      pointer-events: auto;
+      width: clamp(54px, 13vw, 72px);
+      height: clamp(54px, 13vw, 72px);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+      touch-action: none;
+      transition: transform 0.06s ease, background 0.06s ease;
+    }
+
+    .tbtn small {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-top: -2px;
+    }
+
+    .tbtn.jump {
+      width: clamp(66px, 15vw, 84px);
+      height: clamp(66px, 15vw, 84px);
+      background: rgba(251, 191, 36, 0.28);
+      border-color: rgba(253, 230, 138, 0.7);
+    }
+
+    .tbtn.active {
+      background: rgba(251, 191, 36, 0.55);
+      transform: scale(0.92);
+      border-color: #fff;
+    }
+
+    /* Portrait helper banner (non-blocking) */
+    #portraitTip {
+      display: none;
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      color: #fde68a;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 99px;
+      z-index: 12;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @media (orientation: portrait) and (max-width: 700px) {
+      #portraitTip {
+        display: block;
+      }
+      .char-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 14px 16px;
+      }
+    }
+
+    .controls-footer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      opacity: 0.9;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .summary-box {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .summary-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .summary-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="hearts" id="hudHearts">❤️❤️❤️</div>
+        <div class="hud-stat" id="hudChar">🐱 Milo</div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-stat" id="hudLevel">Nivel 1: El Salón</div>
+        <div class="hud-stat" id="hudScore">⭐ 0</div>
+        <button class="hud-btn" id="btnMute" title="Sonido">🔊</button>
+        <button class="hud-btn" id="btnPauseMenu">Menú</button>
+      </div>
+    </div>
+
+    <div id="portraitTip">📱 Consejo: gira el móvil en horizontal para ver mejor el salón</div>
+
+    <!-- MAIN MENU (3 SAVE SLOTS) -->
+    <div id="menuOverlay" class="overlay">
+      <div class="card">
+        <h1>🐾 Aventuras de Cachorros</h1>
+        <p class="subtitle">Elige una ranura de guardado en tu dispositivo para comenzar la aventura</p>
+        <div class="slots-grid" id="slotsContainer"></div>
+        <p class="controls-footer">
+          PC: Flechas / WASD (↓ agacharse, Espacio/↑ saltar) · Móvil: Botones táctiles multitouch
+        </p>
+      </div>
+    </div>
+
+    <!-- CHARACTER SELECT -->
+    <div id="charOverlay" class="overlay hidden">
+      <div class="card">
+        <h2>Elige a tu Cachorro</h2>
+        <p class="subtitle" id="charSlotLabel">Ranura seleccionada · Nivel 1: El Salón de Casa</p>
+        <div class="char-grid">
+          <div class="char-card cat" id="pickCat">
+            <canvas class="char-preview" id="previewCat" width="96" height="80"></canvas>
+            <div class="char-name">Milo (Gato)</div>
+            <div class="char-trait">Salto muy alto y gran agilidad.<br>Recoge 🐟 peces y 🧶 ovillos.</div>
+            <div class="stat-list">
+              <div class="stat-row">
+                <span>Salto</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:94%;background:#f59e0b"></div></div>
+              </div>
+              <div class="stat-row">
+                <span>Agilidad</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:90%;background:#fbbf24"></div></div>
+              </div>
+              <div class="stat-row">
+                <span>Velocidad</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:72%;background:#fde68a"></div></div>
+              </div>
+            </div>
+            <button class="btn btn-cat" style="width:100%;margin-top:6px;">Jugar con Milo</button>
+          </div>
+
+          <div class="char-card dog" id="pickDog">
+            <canvas class="char-preview" id="previewDog" width="96" height="80"></canvas>
+            <div class="char-name">Toby (Perro)</div>
+            <div class="char-trait">Carrera más rápida y potente.<br>Recoge 🦴 huesos del salón.</div>
+            <div class="stat-list">
+              <div class="stat-row">
+                <span>Velocidad</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:95%;background:#c08457"></div></div>
+              </div>
+              <div class="stat-row">
+                <span>Salto</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:76%;background:#d6a271"></div></div>
+              </div>
+              <div class="stat-row">
+                <span>Agilidad</span>
+                <div class="stat-bar"><div class="stat-fill" style="width:78%;background:#eab308"></div></div>
+              </div>
+            </div>
+            <button class="btn btn-dog" style="width:100%;margin-top:6px;">Jugar con Toby</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btnBackToSlots">← Volver a Ranuras</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NARRATIVE DIALOGUE -->
+    <div id="dialogueBox" class="hidden">
+      <div class="dialogue-header">
+        <span class="dialogue-speaker" id="dialogueSpeaker">Milo</span>
+        <span style="font-size:0.78rem;color:#d6c5b3;" id="dialogueStep">1 / 4</span>
+      </div>
+      <div class="dialogue-text" id="dialogueText"></div>
+      <div class="dialogue-hint">Toca aquí o pulsa Espacio para continuar ▶</div>
+    </div>
+
+    <!-- LEVEL COMPLETE -->
+    <div id="completeOverlay" class="overlay hidden">
+      <div class="card">
+        <h1>🎉 ¡Nivel 1 Completado!</h1>
+        <p class="subtitle" id="completeSubtitle">Progreso guardado automáticamente en la Partida 1</p>
+        <div class="summary-stats">
+          <div class="summary-box">
+            <div class="summary-val" id="statScore">0</div>
+            <div class="summary-lbl">Puntos Totales</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val" id="statItems">0</div>
+            <div class="summary-lbl">Premios</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val" id="statBugs">0</div>
+            <div class="summary-lbl">Insectos</div>
+          </div>
+        </div>
+        <p class="subtitle" style="margin-bottom:8px;">
+          Próxima parada: <strong>Nivel 2 — El Jardín</strong> (en el Paso 2 del desarrollo).
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnReplaySame">Jugar de nuevo</button>
+          <button class="btn" id="btnSwitchChar">Cambiar Cachorro</button>
+          <button class="btn btn-secondary" id="btnCompleteMenu">Menú Principal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="card" style="max-width:460px;">
+        <h1>😿 ¡Oh no!</h1>
+        <p class="subtitle">Los bichos del salón te han dejado sin corazones. ¡Inténtalo otra vez!</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnRetry">Reintentar Nivel</button>
+          <button class="btn btn-secondary" id="btnGameOverMenu">Menú Principal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touchControls" class="hidden">
+      <div class="touch-dpad">
+        <div class="touch-row">
+          <button class="tbtn" data-action="left" aria-label="Izquierda">◀</button>
+          <button class="tbtn" data-action="down" aria-label="Agacharse">▼<small>Agach.</small></button>
+          <button class="tbtn" data-action="right" aria-label="Derecha">▶</button>
+        </div>
+      </div>
+      <div class="touch-cluster">
+        <button class="tbtn jump" data-action="jump" aria-label="Saltar">▲<small>Saltar</small></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. CONFIGURACIÓN GENERAL Y GUARDADO EN LOCALSTORAGE (3 RANURAS)
+      ===================================================================== */
+      const VIEW_W = 960;
+      const VIEW_H = 540;
+      const FLOOR_Y = 468;
+      const STORAGE_KEY = 'aventuras_cachorros_saves_v1';
+
+      const SaveManager = {
+        loadAll() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+            }
+          } catch (e) {
+            console.warn('localStorage no disponible:', e);
+          }
+          return [null, null, null];
+        },
+        saveAll(slots) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+          } catch (e) {
+            console.warn('No se pudo guardar en localStorage:', e);
+          }
+        },
+        getSlot(idx) {
+          return this.loadAll()[idx];
+        },
+        saveSlot(idx, data) {
+          const slots = this.loadAll();
+          slots[idx] = {
+            ...data,
+            updatedAt: new Date().toLocaleDateString('es-ES')
+          };
+          this.saveAll(slots);
+        }
+      };
+
+      /* =====================================================================
+         2. AUDIO PROCEDURAL (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+      ===================================================================== */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        },
+        beep(freq, duration, type = 'sine', vol = 0.12, endFreq = null) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+        jump() { this.beep(280, 0.14, 'triangle', 0.13, 560); },
+        collect() {
+          this.beep(660, 0.08, 'sine', 0.12, 880);
+          setTimeout(() => this.beep(990, 0.11, 'sine', 0.1, 1180), 65);
+        },
+        stomp() { this.beep(220, 0.12, 'square', 0.11, 95); },
+        hurt() { this.beep(190, 0.22, 'sawtooth', 0.13, 75); },
+        dialogue() { this.beep(520, 0.045, 'triangle', 0.07, 600); },
+        win() {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => this.beep(f, 0.18, 'triangle', 0.12), i * 110);
+          });
+        }
+      };
+
+      /* =====================================================================
+         3. CONTROLES DUALES (TECLADO PC + MULTITOUCH MÓVIL)
+      ===================================================================== */
+      const Input = {
+        keys: { left: false, right: false, down: false, jump: false },
+        touchPointers: {
+          left: new Set(),
+          right: new Set(),
+          down: new Set(),
+          jump: new Set()
+        },
+        jumpPressedThisFrame: false,
+
+        isHeld(action) {
+          return this.keys[action] || this.touchPointers[action].size > 0;
+        },
+
+        clearAll() {
+          Object.keys(this.keys).forEach(k => this.keys[k] = false);
+          Object.values(this.touchPointers).forEach(s => s.clear());
+          document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+          this.jumpPressedThisFrame = false;
+        },
+
+        init() {
+          window.addEventListener('keydown', (e) => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+              e.preventDefault();
+            }
+            if (Game.state === 'DIALOGUE' && (e.code === 'Space' || e.code === 'Enter')) {
+              Game.advanceDialogue();
+              return;
+            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') this.keys.down = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+              if (!this.keys.jump) this.jumpPressedThisFrame = true;
+              this.keys.jump = true;
+            }
+          });
+
+          window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') this.keys.down = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') this.keys.jump = false;
+          });
+
+          window.addEventListener('blur', () => this.clearAll());
+
+          // Multitouch Pointer Events para botones virtuales
+          const buttons = document.querySelectorAll('.tbtn');
+          buttons.forEach((btn) => {
+            const action = btn.dataset.action;
+            const press = (e) => {
+              e.preventDefault();
+              SoundFX.init();
+              try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+              if (action === 'jump' && this.touchPointers.jump.size === 0) {
+                this.jumpPressedThisFrame = true;
+              }
+              this.touchPointers[action].add(e.pointerId);
+              btn.classList.add('active');
+            };
+            const release = (e) => {
+              e.preventDefault();
+              this.touchPointers[action].delete(e.pointerId);
+              if (this.touchPointers[action].size === 0) {
+                btn.classList.remove('active');
+              }
+            };
+            btn.addEventListener('pointerdown', press);
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointercancel', release);
+            btn.addEventListener('lostpointercapture', release);
+          });
+        }
+      };
+
+      /* =====================================================================
+         4. DEFINICIÓN DE PERSONAJES Y NIVEL 1: "EL SALÓN DE CASA"
+      ===================================================================== */
+      const CHARACTERS = {
+        cat: {
+          id: 'cat',
+          name: 'Milo',
+          species: 'Gato',
+          emoji: '🐱',
+          speed: 255,
+          accel: 2200,
+          airAccel: 1750,
+          jumpVel: -640,
+          gravity: 1420,
+          crouchSpeed: 135,
+          badgeColor: '#fb923c'
+        },
+        dog: {
+          id: 'dog',
+          name: 'Toby',
+          species: 'Perro',
+          emoji: '🐶',
+          speed: 325,
+          accel: 2400,
+          airAccel: 1450,
+          jumpVel: -555,
+          gravity: 1520,
+          crouchSpeed: 155,
+          badgeColor: '#d6a271'
+        }
+      };
+
+      function buildLevel1(charId) {
+        const levelWidth = 3150;
+
+        // Plataformas: solid = colisión por los 4 lados; oneWay = se puede atravesar desde abajo
+        // Nota: el cachorro de pie mide 44px de alto, agachado 24px. Un hueco de 33px obliga a agacharse.
+        const platforms = [
+          // Suelo principal del salón
+          { x: 0, y: FLOOR_Y, w: levelWidth, h: 80, type: 'floor', solid: true },
+
+          // 1. Alfombra decorativa (ligero escalón suave visual, aquí decorativa + plataformas)
+          // 2. Sofá grande (se puede subir a los brazos, asiento y respaldo)
+          { x: 430, y: 400, w: 52, h: 68, type: 'sofa_arm', oneWay: true },
+          { x: 482, y: 410, w: 230, h: 58, type: 'sofa_seat', oneWay: true },
+          { x: 712, y: 400, w: 52, h: 68, type: 'sofa_arm', oneWay: true },
+          { x: 465, y: 334, w: 265, h: 24, type: 'sofa_back', oneWay: true },
+
+          // 3. Mesa baja (zona de agacharse: hueco de 33px debajo -> y=435 hasta FLOOR_Y=468)
+          { x: 930, y: 398, w: 230, h: 37, type: 'coffee_table', solid: true, label: '↓ Agáchate' },
+
+          // 4. Paso estrecho bajo mueble de TV (bloque superior sólido que obliga a pasar agachado)
+          { x: 1270, y: 240, w: 210, h: 195, type: 'tv_cabinet', solid: true, label: '↓ Pasa por debajo' },
+
+          // 5. Estantería alta (varios niveles para trepar)
+          { x: 1620, y: 385, w: 170, h: 18, type: 'shelf', oneWay: true },
+          { x: 1710, y: 300, w: 190, h: 18, type: 'shelf', oneWay: true },
+          { x: 1610, y: 215, w: 210, h: 18, type: 'shelf', oneWay: true },
+          { x: 1860, y: 245, w: 150, h: 18, type: 'shelf', oneWay: true },
+
+          // 6. Lámpara de pie (pantalla como plataforma) y mesa auxiliar
+          { x: 2075, y: 375, w: 110, h: 18, type: 'side_table', oneWay: true },
+          { x: 2215, y: 270, w: 115, h: 22, type: 'lamp_shade', oneWay: true },
+
+          // 7. Segundo sofá / banco bajo antes de la meta (hueco de 33px debajo)
+          { x: 2440, y: 398, w: 220, h: 37, type: 'bench', solid: true },
+          { x: 2470, y: 305, w: 160, h: 18, type: 'shelf', oneWay: true }
+        ];
+
+        // Coleccionables dinámicos según el cachorro elegido
+        const makeItem = (x, y, special = false) => {
+          let kind, points;
+          if (charId === 'cat') {
+            kind = special ? 'yarn' : 'fish';
+            points = special ? 150 : 100;
+          } else {
+            kind = special ? 'gold_bone' : 'bone';
+            points = special ? 150 : 100;
+          }
+          return { x, y, r: 15, kind, points, collected: false, bobOffset: Math.random() * Math.PI * 2 };
+        };
+
+        const collectibles = [
+          // Intro en la alfombra
+          makeItem(220, 430, false),
+          makeItem(280, 430, false),
+          makeItem(340, 385, true),
+
+          // Sobre el sofá
+          makeItem(535, 375, false),
+          makeItem(600, 375, false),
+          makeItem(595, 295, true),
+
+          // Debajo y encima de la mesa baja
+          makeItem(990, 448, false),
+          makeItem(1045, 448, true),
+          makeItem(1100, 448, false),
+          makeItem(1045, 360, false),
+
+          // Debajo del mueble de TV (premio por agacharse)
+          makeItem(1335, 448, false),
+          makeItem(1395, 448, true),
+
+          // Estantería (los más altos son un reto divertido)
+          makeItem(1690, 350, false),
+          makeItem(1800, 265, false),
+          makeItem(1705, 175, true),
+          makeItem(1930, 210, false),
+
+          // Lámpara y mesa auxiliar
+          makeItem(2130, 340, false),
+          makeItem(2272, 232, true),
+
+          // Tramo final
+          makeItem(2510, 448, false),
+          makeItem(2580, 448, false),
+          makeItem(2550, 268, true),
+          makeItem(2770, 430, false)
+        ];
+
+        // Enemigos: insectos (escarabajos y arañas) patrullando superficies
+        const enemies = [
+          { type: 'beetle', x: 350, y: FLOOR_Y - 22, w: 34, h: 22, minX: 240, maxX: 420, vx: 68, alive: true },
+          { type: 'spider', x: 560, y: 334 - 24, w: 34, h: 24, minX: 475, maxX: 720, vx: 82, alive: true },
+          { type: 'beetle', x: 840, y: FLOOR_Y - 22, w: 34, h: 22, minX: 770, maxX: 915, vx: 75, alive: true },
+          { type: 'beetle', x: 1030, y: 398 - 22, w: 34, h: 22, minX: 940, maxX: 1145, vx: 72, alive: true },
+          { type: 'spider', x: 1540, y: FLOOR_Y - 24, w: 34, h: 24, minX: 1490, maxX: 1660, vx: 88, alive: true },
+          { type: 'spider', x: 1750, y: 300 - 24, w: 34, h: 24, minX: 1715, maxX: 1890, vx: 78, alive: true },
+          { type: 'beetle', x: 1960, y: FLOOR_Y - 22, w: 34, h: 22, minX: 1800, maxX: 2150, vx: 92, alive: true },
+          { type: 'spider', x: 2330, y: FLOOR_Y - 24, w: 34, h: 24, minX: 2220, maxX: 2425, vx: 95, alive: true },
+          { type: 'beetle', x: 2540, y: 398 - 22, w: 34, h: 22, minX: 2450, maxX: 2650, vx: 80, alive: true },
+          { type: 'spider', x: 2740, y: FLOOR_Y - 24, w: 34, h: 24, minX: 2675, maxX: 2860, vx: 98, alive: true }
+        ];
+
+        // Puerta al jardín (Meta)
+        const goal = { x: 2945, y: FLOOR_Y - 140, w: 95, h: 140 };
+
+        return {
+          name: 'Nivel 1: El Salón de Casa',
+          width: levelWidth,
+          platforms,
+          collectibles,
+          enemies,
+          goal
+        };
+      }
+
+      function getEndingDialogue(playedCharId) {
+        if (playedCharId === 'cat') {
+          return [
+            { speaker: 'Toby', char: 'dog', text: '¡Guau, Milo! ¡Lo conseguiste! Te vi saltar por encima de toda la estantería.' },
+            { speaker: 'Milo', char: 'cat', text: '¡Miau! El salón estaba lleno de escarabajos y arañas, pero ninguno pudo conmigo.' },
+            { speaker: 'Toby', char: 'dog', text: 'He oído a nuestros dueños cerca de la puerta del jardín. ¡Mira, está entreabierta!' },
+            { speaker: 'Milo', char: 'cat', text: '¡Genial! Vamos juntos hacia el jardín. La próxima fase será aún más emocionante.' }
+          ];
+        }
+        return [
+          { speaker: 'Milo', char: 'cat', text: '¡Miau, Toby! ¡Qué velocidad! Has cruzado todo el salón en un abrir y cerrar de ojos.' },
+          { speaker: 'Toby', char: 'dog', text: '¡Guau! Me agaché por debajo de los muebles y aplasté a todos esos bichos molestos.' },
+          { speaker: 'Milo', char: 'cat', text: '¡Mira la puerta de cristal! Da directamente al jardín y se huele el césped fresco.' },
+          { speaker: 'Toby', char: 'dog', text: '¡En marcha, hermano! Vamos a explorar el jardín en la siguiente aventura.' }
+        ];
+      }
+
+      /* =====================================================================
+         5. RENDERIZADO PROCEDURAL EN CANVAS (ESCENARIO, PERSONAJES, BICHOS)
+      ===================================================================== */
+      const Renderer = {
+        drawRoundedRect(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        },
+
+        drawBackground(ctx, camX, levelW, time) {
+          // Pared cálida del salón
+          const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+          wallGrad.addColorStop(0, '#f5e6d3');
+          wallGrad.addColorStop(1, '#e7cfb4');
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, 0, VIEW_W, FLOOR_Y);
+
+          // Papel pintado a rayas suaves (parallax)
+          const stripeW = 48;
+          const offset = -(camX * 0.4) % (stripeW * 2);
+          ctx.fillStyle = 'rgba(217, 160, 102, 0.14)';
+          for (let x = offset - stripeW * 2; x < VIEW_W + stripeW * 2; x += stripeW * 2) {
+            ctx.fillRect(x, 0, stripeW, FLOOR_Y);
+          }
+
+          // Ventanas en el fondo mostrando el jardín exterior (parallax 0.35)
+          const windowPositions = [260, 1020, 1820];
+          windowPositions.forEach((wx) => {
+            const sx = wx - camX * 0.35;
+            if (sx < -220 || sx > VIEW_W + 40) return;
+            // Cielo y jardín fuera
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(sx, 75, 170, 155);
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(sx, 185, 170, 45);
+            // Arbustos
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(sx + 35, 185, 28, 0, Math.PI * 2);
+            ctx.arc(sx + 90, 178, 34, 0, Math.PI * 2);
+            ctx.arc(sx + 145, 188, 25, 0, Math.PI * 2);
+            ctx.fill();
+            // Marco de ventana
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(sx, 75, 170, 155);
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(sx + 85, 75); ctx.lineTo(sx + 85, 230);
+            ctx.moveTo(sx, 152); ctx.lineTo(sx + 170, 152);
+            ctx.stroke();
+          });
+
+          // Cuadros decorativos en la pared (parallax 0.55)
+          const frames = [
+            { x: 640, y: 110, w: 95, h: 72, color: '#fb923c' },
+            { x: 1450, y: 100, w: 85, h: 85, color: '#60a5fa' },
+            { x: 2250, y: 115, w: 100, h: 70, color: '#34d399' }
+          ];
+          frames.forEach((f) => {
+            const sx = f.x - camX * 0.55;
+            if (sx < -120 || sx > VIEW_W + 20) return;
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(sx - 6, f.y - 6, f.w + 12, f.h + 12);
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(sx, f.y, f.w, f.h);
+            ctx.fillStyle = f.color;
+            ctx.beginPath();
+            ctx.arc(sx + f.w * 0.5, f.y + f.h * 0.5, 18, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Rodapié de madera
+          ctx.fillStyle = '#9a6b43';
+          ctx.fillRect(0, FLOOR_Y - 22, VIEW_W, 22);
+          ctx.fillStyle = '#7c5230';
+          ctx.fillRect(0, FLOOR_Y - 24, VIEW_W, 4);
+
+          // Suelo de parqué
+          ctx.fillStyle = '#8b5a2b';
+          ctx.fillRect(0, FLOOR_Y, VIEW_W, VIEW_H - FLOOR_Y);
+          const plankW = 90;
+          const pOff = -camX % plankW;
+          ctx.strokeStyle = 'rgba(60, 32, 12, 0.35)';
+          ctx.lineWidth = 2;
+          for (let x = pOff; x < VIEW_W + plankW; x += plankW) {
+            ctx.beginPath();
+            ctx.moveTo(x, FLOOR_Y);
+            ctx.lineTo(x, VIEW_H);
+            ctx.stroke();
+          }
+
+          // Alfombra cálida en la primera zona del salón
+          const rugX = 40 - camX;
+          if (rugX + 390 > 0 && rugX < VIEW_W) {
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(rugX, FLOOR_Y - 5, 370, 12);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(rugX + 12, FLOOR_Y - 3, 346, 5);
+          }
+
+          // Segunda alfombra cerca de la meta
+          const rug2X = 2680 - camX;
+          if (rug2X + 240 > 0 && rug2X < VIEW_W) {
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(rug2X, FLOOR_Y - 5, 220, 12);
+            ctx.fillStyle = '#5eead4';
+            ctx.fillRect(rug2X + 10, FLOOR_Y - 3, 200, 5);
+          }
+        },
+
+        drawPlatforms(ctx, platforms, camX) {
+          platforms.forEach((p) => {
+            if (p.type === 'floor') return;
+            const x = p.x - camX;
+            if (x + p.w < -60 || x > VIEW_W + 60) return;
+
+            ctx.save();
+            if (p.type === 'sofa_seat') {
+              // Base del sofá + cojines
+              ctx.fillStyle = '#2563eb';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 10);
+              ctx.fill();
+              ctx.fillStyle = '#3b82f6';
+              this.drawRoundedRect(ctx, x + 6, p.y + 4, p.w / 2 - 10, 26, 8);
+              ctx.fill();
+              this.drawRoundedRect(ctx, x + p.w / 2 + 4, p.y + 4, p.w / 2 - 10, 26, 8);
+              ctx.fill();
+              // Patas
+              ctx.fillStyle = '#5c3a21';
+              ctx.fillRect(x + 12, FLOOR_Y - 8, 12, 8);
+              ctx.fillRect(x + p.w - 24, FLOOR_Y - 8, 12, 8);
+            } else if (p.type === 'sofa_arm') {
+              ctx.fillStyle = '#1d4ed8';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 12);
+              ctx.fill();
+              ctx.fillStyle = '#60a5fa';
+              ctx.fillRect(x + 8, p.y + 6, p.w - 16, 6);
+            } else if (p.type === 'sofa_back') {
+              // Respaldo conectado visualmente al asiento
+              ctx.fillStyle = '#1e40af';
+              this.drawRoundedRect(ctx, x, p.y, p.w, 85, 14);
+              ctx.fill();
+              ctx.fillStyle = '#3b82f6';
+              ctx.fillRect(x + 12, p.y + 8, p.w - 24, 10);
+            } else if (p.type === 'coffee_table' || p.type === 'bench') {
+              // Patas hasta el suelo (dejan hueco visible para agacharse)
+              ctx.fillStyle = '#6b3e1e';
+              ctx.fillRect(x + 10, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 22, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              // Tablero sólido
+              ctx.fillStyle = p.type === 'bench' ? '#92400e' : '#a16207';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 6);
+              ctx.fill();
+              ctx.fillStyle = '#ca8a04';
+              ctx.fillRect(x + 4, p.y + 4, p.w - 8, 7);
+              // Taza decorativa sobre la mesa
+              if (p.type === 'coffee_table') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(x + 32, p.y - 16, 16, 16);
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(x + 48, p.y - 8, 5, -Math.PI / 2, Math.PI / 2);
+                ctx.stroke();
+              }
+            } else if (p.type === 'tv_cabinet') {
+              // Mueble alto con hueco abajo para pasar agachado
+              ctx.fillStyle = '#5c3a21';
+              ctx.fillRect(x + 8, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 20, p.y + p.h, 12, FLOOR_Y - (p.y + p.h));
+              // Cuerpo del mueble
+              ctx.fillStyle = '#78350f';
+              this.drawRoundedRect(ctx, x, p.y + 115, p.w, 80, 6);
+              ctx.fill();
+              // Puertas del mueble
+              ctx.fillStyle = '#92400e';
+              ctx.fillRect(x + 12, p.y + 126, p.w / 2 - 18, 58);
+              ctx.fillRect(x + p.w / 2 + 6, p.y + 126, p.w / 2 - 18, 58);
+              // Televisor encima (parte del bloque sólido)
+              ctx.fillStyle = '#1f2937';
+              this.drawRoundedRect(ctx, x + 22, p.y, p.w - 44, 105, 8);
+              ctx.fill();
+              ctx.fillStyle = '#38bdf8';
+              ctx.fillRect(x + 30, p.y + 8, p.w - 60, 82);
+              // Soporte TV
+              ctx.fillStyle = '#374151';
+              ctx.fillRect(x + p.w / 2 - 18, p.y + 105, 36, 10);
+            } else if (p.type === 'shelf') {
+              // Estantería con libros de colores
+              ctx.fillStyle = '#7c2d12';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 4);
+              ctx.fill();
+              ctx.fillStyle = '#b45309';
+              ctx.fillRect(x + 3, p.y + 2, p.w - 6, 5);
+              // Soportes metálicos
+              ctx.fillStyle = '#44403c';
+              ctx.fillRect(x + 14, p.y + p.h, 8, 14);
+              ctx.fillRect(x + p.w - 22, p.y + p.h, 8, 14);
+              // Libros decorativos
+              const bookColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
+              for (let i = 0; i < 4; i++) {
+                ctx.fillStyle = bookColors[(i + Math.floor(p.x)) % bookColors.length];
+                ctx.fillRect(x + 14 + i * 14, p.y - 24, 11, 24);
+              }
+            } else if (p.type === 'side_table') {
+              ctx.fillStyle = '#78350f';
+              ctx.fillRect(x + 12, p.y + p.h, 10, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 22, p.y + p.h, 10, FLOOR_Y - (p.y + p.h));
+              ctx.fillStyle = '#b45309';
+              this.drawRoundedRect(ctx, x, p.y, p.w, p.h, 5);
+              ctx.fill();
+            } else if (p.type === 'lamp_shade') {
+              // Pie de lámpara hasta el suelo
+              ctx.fillStyle = '#ca8a04';
+              ctx.fillRect(x + p.w / 2 - 5, p.y + p.h, 10, FLOOR_Y - (p.y + p.h));
+              ctx.fillStyle = '#854d0e';
+              this.drawRoundedRect(ctx, x + p.w / 2 - 28, FLOOR_Y - 12, 56, 12, 5);
+              ctx.fill();
+              // Halo de luz cálida
+              const glow = ctx.createRadialGradient(x + p.w / 2, p.y + 30, 8, x + p.w / 2, p.y + 30, 95);
+              glow.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+              glow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(x + p.w / 2, p.y + 30, 95, 0, Math.PI * 2);
+              ctx.fill();
+              // Pantalla de la lámpara (plataforma)
+              ctx.fillStyle = '#fef08a';
+              ctx.beginPath();
+              ctx.moveTo(x + 12, p.y);
+              ctx.lineTo(x + p.w - 12, p.y);
+              ctx.lineTo(x + p.w, p.y + 42);
+              ctx.lineTo(x, p.y + 42);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = '#ca8a04';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            }
+
+            // Etiqueta visual de ayuda para zonas de agacharse
+            if (p.label) {
+              ctx.fillStyle = 'rgba(28, 20, 16, 0.78)';
+              this.drawRoundedRect(ctx, x + p.w / 2 - 58, p.y + p.h - 26, 116, 20, 6);
+              ctx.fill();
+              ctx.fillStyle = '#fde68a';
+              ctx.font = 'bold 11px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(p.label, x + p.w / 2, p.y + p.h - 12);
+            }
+            ctx.restore();
+          });
+        },
+
+        drawGoalDoor(ctx, goal, camX, time) {
+          const x = goal.x - camX;
+          if (x + goal.w < -40 || x > VIEW_W + 40) return;
+
+          // Puerta de cristal hacia el jardín
+          ctx.fillStyle = '#5c3a21';
+          this.drawRoundedRect(ctx, x - 8, goal.y - 8, goal.w + 16, goal.h + 8, 8);
+          ctx.fill();
+
+          // Jardín luminoso visible tras el cristal
+          const gGrad = ctx.createLinearGradient(x, goal.y, x, goal.y + goal.h);
+          gGrad.addColorStop(0, '#7dd3fc');
+          gGrad.addColorStop(0.65, '#bbf7d0');
+          gGrad.addColorStop(1, '#22c55e');
+          ctx.fillStyle = gGrad;
+          ctx.fillRect(x, goal.y, goal.w, goal.h);
+
+          // Sol brillante
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(x + goal.w - 24, goal.y + 26, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cuadrícula de la puerta
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x, goal.y, goal.w, goal.h);
+          ctx.beginPath();
+          ctx.moveTo(x + goal.w / 2, goal.y);
+          ctx.lineTo(x + goal.w / 2, goal.y + goal.h);
+          ctx.moveTo(x, goal.y + goal.h / 2);
+          ctx.lineTo(x + goal.w, goal.y + goal.h / 2);
+          ctx.stroke();
+
+          // Cartel "JARDÍN"
+          const bounce = Math.sin(time * 4) * 3;
+          ctx.fillStyle = '#15803d';
+          this.drawRoundedRect(ctx, x + 5, goal.y - 36 + bounce, goal.w - 10, 24, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🌿 JARDÍN', x + goal.w / 2, goal.y - 20 + bounce);
+        },
+
+        drawPuppy(ctx, charId, x, y, w, h, facing, crouching, walkPhase, onGround, hurtFlash = false) {
+          ctx.save();
+          if (hurtFlash) ctx.globalAlpha = 0.45;
+          const cx = x + w / 2;
+          const bottom = y + h;
+          ctx.translate(cx, bottom);
+          ctx.scale(facing, 1);
+
+          const isCat = charId === 'cat';
+          const bodyW = crouching ? 38 : 32;
+          const bodyH = crouching ? 16 : 22;
+          const bodyY = crouching ? -bodyH - 2 : -bodyH - 8;
+          const step = onGround ? Math.sin(walkPhase * 12) * 4 : 3;
+
+          // Cola animada
+          const tailWag = Math.sin(walkPhase * 10 + 1) * 0.35;
+          ctx.save();
+          ctx.translate(-bodyW / 2 + 2, bodyY + 6);
+          ctx.rotate(isCat ? -0.7 + tailWag : -0.4 + tailWag * 1.6);
+          ctx.strokeStyle = isCat ? '#ea580c' : '#92400e';
+          ctx.lineWidth = isCat ? 5 : 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          if (isCat) {
+            ctx.quadraticCurveTo(-12, -10, -6, -22);
+          } else {
+            ctx.lineTo(-12, -10);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Patitas
+          ctx.fillStyle = isCat ? '#fed7aa' : '#fef3c7';
+          const legH = crouching ? 5 : 10;
+          ctx.fillRect(-12 + step, -legH, 7, legH);
+          ctx.fillRect(4 - step, -legH, 7, legH);
+
+          // Cuerpo
+          ctx.fillStyle = isCat ? '#f97316' : '#c08457';
+          this.drawRoundedRect(ctx, -bodyW / 2, bodyY, bodyW, bodyH, 9);
+          ctx.fill();
+
+          // Barriguita / manchas
+          ctx.fillStyle = isCat ? '#ffedd5' : '#fde68a';
+          ctx.beginPath();
+          ctx.ellipse(2, bodyY + bodyH - 5, bodyW * 0.32, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Collar del perrito
+          if (!isCat) {
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(4, bodyY + 2, 10, 5);
+          }
+
+          // Cabeza
+          const headX = crouching ? 10 : 7;
+          const headY = crouching ? bodyY - 4 : bodyY - 12;
+          const headR = crouching ? 11 : 13;
+
+          ctx.fillStyle = isCat ? '#fb923c' : '#d6a271';
+          ctx.beginPath();
+          ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (isCat) {
+            // Orejas puntiagudas de gatito
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath();
+            ctx.moveTo(headX - 10, headY - 6);
+            ctx.lineTo(headX - 12, headY - 21);
+            ctx.lineTo(headX - 1, headY - 11);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(headX + 1, headY - 11);
+            ctx.lineTo(headX + 10, headY - 21);
+            ctx.lineTo(headX + 11, headY - 6);
+            ctx.fill();
+
+            // Interior rosa de orejas
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath();
+            ctx.moveTo(headX - 8, headY - 9);
+            ctx.lineTo(headX - 10, headY - 17);
+            ctx.lineTo(headX - 3, headY - 11);
+            ctx.fill();
+
+            // Bigotes
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(headX + 8, headY + 2); ctx.lineTo(headX + 17, headY);
+            ctx.moveTo(headX + 8, headY + 4); ctx.lineTo(headX + 17, headY + 5);
+            ctx.stroke();
+          } else {
+            // Oreja caída de perrito
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.ellipse(headX - 7, headY + 2, 5.5, 10, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            // Hocico claro
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath();
+            ctx.ellipse(headX + 8, headY + 3, 6, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ojo expresivo
+          ctx.fillStyle = '#1c1512';
+          ctx.beginPath();
+          ctx.arc(headX + 5, headY - 2, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(headX + 6, headY - 3, 1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Nariz
+          ctx.fillStyle = isCat ? '#fb7185' : '#1c1512';
+          ctx.beginPath();
+          ctx.arc(headX + 11, headY + 1, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        },
+
+        drawCollectible(ctx, item, camX, time) {
+          if (item.collected) return;
+          const x = item.x - camX;
+          if (x < -30 || x > VIEW_W + 30) return;
+          const y = item.y + Math.sin(time * 4 + item.bobOffset) * 4;
+
+          ctx.save();
+          ctx.translate(x, y);
+
+          if (item.kind === 'fish') {
+            // Pez pequeño
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(2, 0, 11, 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Cola
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.lineTo(-15, -6);
+            ctx.lineTo(-15, 6);
+            ctx.closePath();
+            ctx.fill();
+            // Ojo
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(8, -1.5, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (item.kind === 'yarn') {
+            // Ovillo de lana
+            ctx.fillStyle = '#ec4899';
+            ctx.beginPath();
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fbcfe8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(-2, -1, 7, 0.2, 2.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(3, 2, 6, 3.2, 5.8);
+            ctx.stroke();
+            // Hilo suelto
+            ctx.strokeStyle = '#ec4899';
+            ctx.beginPath();
+            ctx.moveTo(8, 7);
+            ctx.quadraticCurveTo(15, 10, 13, 15);
+            ctx.stroke();
+          } else {
+            // Hueso (normal o dorado)
+            const isGold = item.kind === 'gold_bone';
+            ctx.fillStyle = isGold ? '#facc15' : '#fefce8';
+            ctx.strokeStyle = isGold ? '#a16207' : '#a8a29e';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(-9, -3.5, 18, 7);
+            const knobs = [[-10, -4], [-10, 4], [10, -4], [10, 4]];
+            knobs.forEach(([kx, ky]) => {
+              ctx.beginPath();
+              ctx.arc(kx, ky, 4.3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+            ctx.fillRect(-9, -3, 18, 6);
+          }
+
+          ctx.restore();
+        },
+
+        drawEnemy(ctx, en, camX, time) {
+          if (!en.alive) return;
+          const x = en.x - camX;
+          if (x + en.w < -40 || x > VIEW_W + 40) return;
+
+          ctx.save();
+          const cx = x + en.w / 2;
+          const bottom = en.y + en.h;
+          ctx.translate(cx, bottom);
+          if (en.vx < 0) ctx.scale(-1, 1);
+
+          const wiggle = Math.sin(time * 16 + en.x) * 2.5;
+
+          if (en.type === 'beetle') {
+            // Patitas
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 2;
+            for (let i = -10; i <= 10; i += 10) {
+              ctx.beginPath();
+              ctx.moveTo(i, -6);
+              ctx.lineTo(i + wiggle, 0);
+              ctx.stroke();
+            }
+            // Caparazón brillante
+            ctx.fillStyle = '#4338ca';
+            ctx.beginPath();
+            ctx.arc(0, -6, 15, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill();
+            // Brillo
+            ctx.fillStyle = '#818cf8';
+            ctx.beginPath();
+            ctx.ellipse(-4, -14, 5, 2.5, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            // Ojos
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(10, -10, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Araña
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 2.2;
+            for (let i = -1; i <= 1; i += 2) {
+              for (let j = 0; j < 3; j++) {
+                ctx.beginPath();
+                ctx.moveTo(i * 4, -10);
+                ctx.lineTo(i * (11 + j * 3), -15 + wiggle * (j % 2 === 0 ? 1 : -1));
+                ctx.lineTo(i * (14 + j * 3), 0);
+                ctx.stroke();
+              }
+            }
+            // Cuerpo peludo
+            ctx.fillStyle = '#27272a';
+            ctx.beginPath();
+            ctx.ellipse(0, -11, 12, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Ojos rojos
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(5, -12, 2.2, 0, Math.PI * 2);
+            ctx.arc(9, -11, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      };
+
+      /* =====================================================================
+         6. MOTOR DEL JUEGO Y MÁQUINA DE ESTADOS
+      ===================================================================== */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const UI = {
+        hud: document.getElementById('hud'),
+        hudHearts: document.getElementById('hudHearts'),
+        hudChar: document.getElementById('hudChar'),
+        hudLevel: document.getElementById('hudLevel'),
+        hudScore: document.getElementById('hudScore'),
+        menuOverlay: document.getElementById('menuOverlay'),
+        slotsContainer: document.getElementById('slotsContainer'),
+        charOverlay: document.getElementById('charOverlay'),
+        charSlotLabel: document.getElementById('charSlotLabel'),
+        dialogueBox: document.getElementById('dialogueBox'),
+        dialogueSpeaker: document.getElementById('dialogueSpeaker'),
+        dialogueStep: document.getElementById('dialogueStep'),
+        dialogueText: document.getElementById('dialogueText'),
+        completeOverlay: document.getElementById('completeOverlay'),
+        completeSubtitle: document.getElementById('completeSubtitle'),
+        statScore: document.getElementById('statScore'),
+        statItems: document.getElementById('statItems'),
+        statBugs: document.getElementById('statBugs'),
+        gameOverOverlay: document.getElementById('gameOverOverlay'),
+        touchControls: document.getElementById('touchControls')
+      };
+
+      const Game = {
+        state: 'MENU', // MENU, CHAR_SELECT, PLAYING, DIALOGUE, COMPLETE, GAME_OVER
+        activeSlot: 0,
+        slotBaseScore: 0,
+        charId: 'cat',
+        level: null,
+        player: null,
+        camX: 0,
+        score: 0,
+        itemsCollected: 0,
+        bugsSquashed: 0,
+        particles: [],
+        popups: [],
+        dialogueLines: [],
+        dialogueIdx: 0,
+        time: 0,
+        lastTimestamp: 0,
+
+        init() {
+          Input.init();
+          this.renderCharacterPreviews();
+          this.bindUI();
+          this.openMenu();
+          requestAnimationFrame((ts) => this.loop(ts));
+        },
+
+        renderCharacterPreviews() {
+          const drawPrev = (canvasId, charId) => {
+            const c = document.getElementById(canvasId);
+            const pctx = c.getContext('2d');
+            pctx.clearRect(0, 0, c.width, c.height);
+            Renderer.drawPuppy(pctx, charId, 28, 22, 40, 44, 1, false, 0.3, true, false);
+          };
+          drawPrev('previewCat', 'cat');
+          drawPrev('previewDog', 'dog');
+        },
+
+        bindUI() {
+          document.getElementById('pickCat').addEventListener('click', () => this.startLevel('cat'));
+          document.getElementById('pickDog').addEventListener('click', () => this.startLevel('dog'));
+          document.getElementById('btnBackToSlots').addEventListener('click', () => this.openMenu());
+          document.getElementById('btnPauseMenu').addEventListener('click', () => this.openMenu());
+          document.getElementById('btnMute').addEventListener('click', (e) => {
+            SoundFX.muted = !SoundFX.muted;
+            e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
+          });
+          UI.dialogueBox.addEventListener('click', () => this.advanceDialogue());
+          document.getElementById('btnReplaySame').addEventListener('click', () => this.startLevel(this.charId));
+          document.getElementById('btnSwitchChar').addEventListener('click', () => this.openCharSelect());
+          document.getElementById('btnCompleteMenu').addEventListener('click', () => this.openMenu());
+          document.getElementById('btnRetry').addEventListener('click', () => this.startLevel(this.charId));
+          document.getElementById('btnGameOverMenu').addEventListener('click', () => this.openMenu());
+        },
+
+        hideAllOverlays() {
+          UI.menuOverlay.classList.add('hidden');
+          UI.charOverlay.classList.add('hidden');
+          UI.dialogueBox.classList.add('hidden');
+          UI.completeOverlay.classList.add('hidden');
+          UI.gameOverOverlay.classList.add('hidden');
+          UI.hud.classList.add('hidden');
+          UI.touchControls.classList.add('hidden');
+        },
+
+        openMenu() {
+          Input.clearAll();
+          this.state = 'MENU';
+          this.hideAllOverlays();
+          UI.menuOverlay.classList.remove('hidden');
+          this.renderSaveSlots();
+        },
+
+        renderSaveSlots() {
+          const slots = SaveManager.loadAll();
+          UI.slotsContainer.innerHTML = '';
+
+          slots.forEach((slot, idx) => {
+            const card = document.createElement('div');
+            card.className = 'slot-card';
+
+            const infoHtml = slot
+              ? `<strong>Nivel ${slot.level}</strong> · ⭐ ${slot.score} pts<br>Último: ${slot.lastChar === 'cat' ? '🐱 Milo' : '🐶 Toby'}<br><small>Guardado: ${slot.updatedAt || 'Hoy'}</small>`
+              : `<em>Ranura vacía</em><br><small>Lista para empezar</small>`;
+
+            card.innerHTML = `
+              <div class="slot-title">Partida ${idx + 1}</div>
+              <div class="slot-info">${infoHtml}</div>
+              <div class="slot-actions"></div>
+            `;
+
+            const actions = card.querySelector('.slot-actions');
+
+            if (slot) {
+              const btnCont = document.createElement('button');
+              btnCont.className = 'btn btn-primary';
+              btnCont.textContent = 'Continuar';
+              btnCont.onclick = () => {
+                SoundFX.init();
+                this.activeSlot = idx;
+                this.slotBaseScore = slot.score || 0;
+                this.openCharSelect();
+              };
+              actions.appendChild(btnCont);
+
+              const btnNew = document.createElement('button');
+              btnNew.className = 'btn btn-danger';
+              btnNew.textContent = 'Nueva Partida';
+              btnNew.onclick = () => {
+                SoundFX.init();
+                this.activeSlot = idx;
+                this.slotBaseScore = 0;
+                SaveManager.saveSlot(idx, { level: 1, score: 0, lastChar: 'cat', completedLevel1: false });
+                this.openCharSelect();
+              };
+              actions.appendChild(btnNew);
+            } else {
+              const btnStart = document.createElement('button');
+              btnStart.className = 'btn';
+              btnStart.textContent = 'Nueva Partida';
+              btnStart.onclick = () => {
+                SoundFX.init();
+                this.activeSlot = idx;
+                this.slotBaseScore = 0;
+                this.openCharSelect();
+              };
+              actions.appendChild(btnStart);
+            }
+
+            UI.slotsContainer.appendChild(card);
+          });
+        },
+
+        openCharSelect() {
+          Input.clearAll();
+          this.state = 'CHAR_SELECT';
+          this.hideAllOverlays();
+          UI.charSlotLabel.textContent = `Partida ${this.activeSlot + 1} · Nivel 1: El Salón de Casa`;
+          UI.charOverlay.classList.remove('hidden');
+        },
+
+        startLevel(charId) {
+          SoundFX.init();
+          Input.clearAll();
+          this.charId = charId;
+          this.level = buildLevel1(charId);
+          this.score = this.slotBaseScore;
+          this.itemsCollected = 0;
+          this.bugsSquashed = 0;
+          this.particles = [];
+          this.popups = [];
+          this.camX = 0;
+
+          this.player = {
+            x: 70,
+            y: FLOOR_Y - 44,
+            w: 40,
+            h: 44,
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            onGround: false,
+            crouching: false,
+            walkPhase: 0,
+            hearts: 3,
+            invulnTimer: 0,
+            coyoteTimer: 0,
+            jumpBufferTimer: 0
+          };
+
+          this.state = 'PLAYING';
+          this.hideAllOverlays();
+          UI.hud.classList.remove('hidden');
+          UI.touchControls.classList.remove('hidden');
+          this.updateHUD();
+        },
+
+        updateHUD() {
+          const ch = CHARACTERS[this.charId];
+          UI.hudHearts.textContent = '❤️'.repeat(Math.max(0, this.player.hearts)) + '🖤'.repeat(Math.max(0, 3 - this.player.hearts));
+          UI.hudChar.textContent = `${ch.emoji} ${ch.name}`;
+          UI.hudLevel.textContent = 'Nivel 1: El Salón';
+          UI.hudScore.textContent = `⭐ ${this.score}`;
+        },
+
+        spawnParticles(x, y, color, count = 8) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 50 + Math.random() * 140;
+            this.particles.push({
+              x, y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 40,
+              life: 0.35 + Math.random() * 0.25,
+              maxLife: 0.6,
+              size: 3 + Math.random() * 4,
+              color
+            });
+          }
+        },
+
+        spawnPopup(x, y, text, color = '#fde047') {
+          this.popups.push({ x, y, text, color, life: 0.85 });
+        },
+
+        rectsOverlap(a, b) {
+          return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        },
+
+        canStandUp() {
+          const p = this.player;
+          const testRect = { x: p.x, y: p.y + p.h - 44, w: 40, h: 44 };
+          for (const plat of this.level.platforms) {
+            if (!plat.solid) continue;
+            if (this.rectsOverlap(testRect, plat)) return false;
+          }
+          return true;
+        },
+
+        updatePlaying(dt) {
+          const p = this.player;
+          const cfg = CHARACTERS[this.charId];
+
+          if (p.invulnTimer > 0) p.invulnTimer -= dt;
+
+          // Agacharse (ajustando hitbox manteniendo los pies en el suelo)
+          const wantCrouch = Input.isHeld('down') && p.onGround;
+          if (wantCrouch && !p.crouching) {
+            p.crouching = true;
+            p.y += (44 - 24);
+            p.h = 24;
+            p.w = 42;
+          } else if (!wantCrouch && p.crouching && this.canStandUp()) {
+            p.crouching = false;
+            p.y -= (44 - 24);
+            p.h = 44;
+            p.w = 40;
+          }
+
+          // Movimiento horizontal
+          const moveDir = (Input.isHeld('right') ? 1 : 0) - (Input.isHeld('left') ? 1 : 0);
+          const maxSpd = p.crouching ? cfg.crouchSpeed : cfg.speed;
+          const accel = p.onGround ? cfg.accel : cfg.airAccel;
+
+          if (moveDir !== 0) {
+            p.facing = moveDir;
+            p.vx += moveDir * accel * dt;
+            if (Math.abs(p.vx) > maxSpd) p.vx = moveDir * maxSpd;
+            p.walkPhase += dt * (p.crouching ? 0.65 : 1.15);
+          } else {
+            const friction = p.onGround ? 1900 : 600;
+            if (Math.abs(p.vx) <= friction * dt) p.vx = 0;
+            else p.vx -= Math.sign(p.vx) * friction * dt;
+          }
+
+          // Coyote time y Jump buffer
+          if (p.onGround) p.coyoteTimer = 0.1;
+          else p.coyoteTimer = Math.max(0, p.coyoteTimer - dt);
+
+          if (Input.jumpPressedThisFrame) {
+            p.jumpBufferTimer = 0.12;
+            Input.jumpPressedThisFrame = false;
+          } else {
+            p.jumpBufferTimer = Math.max(0, p.jumpBufferTimer - dt);
+          }
+
+          if (p.jumpBufferTimer > 0 && p.coyoteTimer > 0 && (!p.crouching || this.canStandUp())) {
+            if (p.crouching) {
+              p.crouching = false;
+              p.y -= (44 - 24);
+              p.h = 44;
+              p.w = 40;
+            }
+            p.vy = cfg.jumpVel;
+            p.onGround = false;
+            p.coyoteTimer = 0;
+            p.jumpBufferTimer = 0;
+            SoundFX.jump();
+            this.spawnParticles(p.x + p.w / 2, p.y + p.h, '#fef3c7', 6);
+          }
+
+          // Gravedad (corte suave de salto si se suelta el botón antes de tiempo)
+          p.vy += cfg.gravity * dt;
+          if (!Input.isHeld('jump') && p.vy < -220) {
+            p.vy += cfg.gravity * 0.7 * dt;
+          }
+          if (p.vy > 900) p.vy = 900;
+
+          // Colisión Horizontal con plataformas sólidas
+          p.x += p.vx * dt;
+          if (p.x < 0) { p.x = 0; p.vx = 0; }
+          if (p.x + p.w > this.level.width) { p.x = this.level.width - p.w; p.vx = 0; }
+
+          for (const plat of this.level.platforms) {
+            if (!plat.solid) continue;
+            if (this.rectsOverlap(p, plat)) {
+              if (p.vx > 0) p.x = plat.x - p.w;
+              else if (p.vx < 0) p.x = plat.x + plat.w;
+              p.vx = 0;
+            }
+          }
+
+          // Colisión Vertical
+          const prevBottom = p.y + p.h;
+          p.y += p.vy * dt;
+          p.onGround = false;
+
+          for (const plat of this.level.platforms) {
+            if (plat.oneWay) {
+              // Solo aterriza si cae desde arriba
+              if (p.vy >= 0 && prevBottom <= plat.y + 8 && this.rectsOverlap(p, plat)) {
+                p.y = plat.y - p.h;
+                p.vy = 0;
+                p.onGround = true;
+              }
+            } else if (plat.solid) {
+              if (this.rectsOverlap(p, plat)) {
+                if (p.vy >= 0) {
+                  p.y = plat.y - p.h;
+                  p.vy = 0;
+                  p.onGround = true;
+                } else if (p.vy < 0) {
+                  p.y = plat.y + plat.h;
+                  p.vy = 0;
+                }
+              }
+            }
+          }
+
+          // Recoger coleccionables
+          for (const item of this.level.collectibles) {
+            if (item.collected) continue;
+            const dx = (p.x + p.w / 2) - item.x;
+            const dy = (p.y + p.h / 2) - item.y;
+            if (dx * dx + dy * dy < (item.r + 22) * (item.r + 22)) {
+              item.collected = true;
+              this.score += item.points;
+              this.itemsCollected++;
+              SoundFX.collect();
+              this.spawnParticles(item.x, item.y, '#fde047', 9);
+              this.spawnPopup(item.x, item.y - 10, `+${item.points}`);
+              this.updateHUD();
+            }
+          }
+
+          // Actualizar enemigos (patrulla + aplastar o dañar)
+          for (const en of this.level.enemies) {
+            if (!en.alive) continue;
+            en.x += en.vx * dt;
+            if (en.x <= en.minX) { en.x = en.minX; en.vx = Math.abs(en.vx); }
+            if (en.x + en.w >= en.maxX) { en.x = en.maxX - en.w; en.vx = -Math.abs(en.vx); }
+
+            if (this.rectsOverlap(p, en)) {
+              const stomping = p.vy > 0 && (prevBottom <= en.y + en.h * 0.55);
+              if (stomping) {
+                en.alive = false;
+                p.vy = -420; // Rebote tras aplastar
+                this.score += 200;
+                this.bugsSquashed++;
+                SoundFX.stomp();
+                this.spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#a855f7', 12);
+                this.spawnPopup(en.x + en.w / 2, en.y - 8, '+200 ¡Aplastado!', '#4ade80');
+                this.updateHUD();
+              } else if (p.invulnTimer <= 0) {
+                p.hearts--;
+                p.invulnTimer = 1.4;
+                p.vy = -310;
+                p.vx = (p.x < en.x ? -1 : 1) * 240;
+                SoundFX.hurt();
+                this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#ef4444', 10);
+                this.updateHUD();
+                if (p.hearts <= 0) {
+                  this.triggerGameOver();
+                  return;
+                }
+              }
+            }
+          }
+
+          // Comprobar meta (Puerta hacia el jardín)
+          if (this.rectsOverlap(p, this.level.goal)) {
+            this.triggerDialogue();
+            return;
+          }
+
+          // Cámara suave siguiendo al cachorro
+          const targetCam = Math.max(0, Math.min(this.level.width - VIEW_W, p.x - VIEW_W * 0.36));
+          this.camX += (targetCam - this.camX) * Math.min(1, dt * 8);
+        },
+
+        triggerDialogue() {
+          Input.clearAll();
+          this.state = 'DIALOGUE';
+          UI.touchControls.classList.add('hidden');
+          // Colocar al jugador frente a la puerta mirando a su hermano
+          this.player.crouching = false;
+          this.player.h = 44;
+          this.player.y = FLOOR_Y - 44;
+          this.player.x = this.level.goal.x - 42;
+          this.player.facing = 1;
+          this.player.vx = 0;
+          this.player.vy = 0;
+
+          this.dialogueLines = getEndingDialogue(this.charId);
+          this.dialogueIdx = 0;
+          UI.dialogueBox.classList.remove('hidden');
+          this.showCurrentDialogue();
+        },
+
+        showCurrentDialogue() {
+          const line = this.dialogueLines[this.dialogueIdx];
+          const ch = CHARACTERS[line.char];
+          UI.dialogueSpeaker.textContent = `${ch.emoji} ${line.speaker}`;
+          UI.dialogueSpeaker.style.background = ch.badgeColor;
+          UI.dialogueStep.textContent = `${this.dialogueIdx + 1} / ${this.dialogueLines.length}`;
+          UI.dialogueText.textContent = line.text;
+          SoundFX.dialogue();
+        },
+
+        advanceDialogue() {
+          this.dialogueIdx++;
+          if (this.dialogueIdx >= this.dialogueLines.length) {
+            this.completeLevel();
+          } else {
+            this.showCurrentDialogue();
+          }
+        },
+
+        completeLevel() {
+          this.state = 'COMPLETE';
+          UI.dialogueBox.classList.add('hidden');
+          SoundFX.win();
+
+          // Guardado automático en la ranura elegida
+          this.slotBaseScore = this.score;
+          SaveManager.saveSlot(this.activeSlot, {
+            level: 2,
+            score: this.score,
+            lastChar: this.charId,
+            completedLevel1: true
+          });
+
+          UI.completeSubtitle.textContent = `Progreso guardado automáticamente en la Partida ${this.activeSlot + 1}`;
+          UI.statScore.textContent = this.score;
+          UI.statItems.textContent = this.itemsCollected;
+          UI.statBugs.textContent = this.bugsSquashed;
+          UI.completeOverlay.classList.remove('hidden');
+        },
+
+        triggerGameOver() {
+          Input.clearAll();
+          this.state = 'GAME_OVER';
+          UI.touchControls.classList.add('hidden');
+          UI.gameOverOverlay.classList.remove('hidden');
+        },
+
+        updateEffects(dt) {
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const pt = this.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy += 380 * dt;
+            pt.life -= dt;
+            if (pt.life <= 0) this.particles.splice(i, 1);
+          }
+          for (let i = this.popups.length - 1; i >= 0; i--) {
+            const pop = this.popups[i];
+            pop.y -= 36 * dt;
+            pop.life -= dt;
+            if (pop.life <= 0) this.popups.splice(i, 1);
+          }
+        },
+
+        drawScene() {
+          ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+
+          if (!this.level) {
+            // Fondo decorativo animado en el menú
+            Renderer.drawBackground(ctx, (this.time * 22) % 1200, 3150, this.time);
+            return;
+          }
+
+          Renderer.drawBackground(ctx, this.camX, this.level.width, this.time);
+          Renderer.drawPlatforms(ctx, this.level.platforms, this.camX);
+          Renderer.drawGoalDoor(ctx, this.level.goal, this.camX, this.time);
+
+          // Hermano esperando junto a la puerta del jardín
+          const siblingId = this.charId === 'cat' ? 'dog' : 'cat';
+          Renderer.drawPuppy(
+            ctx,
+            siblingId,
+            this.level.goal.x + 28 - this.camX,
+            FLOOR_Y - 44,
+            40,
+            44,
+            -1,
+            false,
+            this.time * 0.8,
+            true,
+            false
+          );
+
+          // Coleccionables y enemigos
+          this.level.collectibles.forEach(item => Renderer.drawCollectible(ctx, item, this.camX, this.time));
+          this.level.enemies.forEach(en => Renderer.drawEnemy(ctx, en, this.camX, this.time));
+
+          // Jugador
+          if (this.player) {
+            const p = this.player;
+            const blink = p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0;
+            Renderer.drawPuppy(
+              ctx,
+              this.charId,
+              p.x - this.camX,
+              p.y,
+              p.w,
+              p.h,
+              p.facing,
+              p.crouching,
+              p.walkPhase,
+              p.onGround,
+              blink
+            );
+          }
+
+          // Partículas
+          this.particles.forEach((pt) => {
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x - this.camX, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          // Textos flotantes de puntos
+          this.popups.forEach((pop) => {
+            ctx.globalAlpha = Math.min(1, pop.life * 1.6);
+            ctx.font = 'bold 15px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1c1512';
+            ctx.fillText(pop.text, pop.x - this.camX + 1, pop.y + 1);
+            ctx.fillStyle = pop.color;
+            ctx.fillText(pop.text, pop.x - this.camX, pop.y);
+          });
+          ctx.globalAlpha = 1;
+        },
+
+        loop(timestamp) {
+          if (!this.lastTimestamp) this.lastTimestamp = timestamp;
+          const dt = Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);
+          this.lastTimestamp = timestamp;
+          this.time += dt;
+
+          if (this.state === 'PLAYING') {
+            this.updatePlaying(dt);
+          }
+          this.updateEffects(dt);
+          this.drawScene();
+
+          requestAnimationFrame((ts) => this.loop(ts));
+        }
+      };
+
+      Game.init();
+    })();
+  </script>
+</body>
+</html>
