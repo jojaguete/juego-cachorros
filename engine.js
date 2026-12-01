@@ -1603,6 +1603,22 @@
         SoundFX.muted = !SoundFX.muted;
         e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
       });
+      const btnFs = document.getElementById('btnFullscreen');
+        if (btnFs) {
+          const doc = document.documentElement;
+          const fsSupported = !!(doc.requestFullscreen || doc.webkitRequestFullscreen);
+          if (!fsSupported) {
+            btnFs.style.display = 'none'; // Se oculta en iPhone automáticamente
+          } else {
+            btnFs.addEventListener('click', () => {
+              if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
+              } else {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+              }
+            });
+          }
+        }
       UI.dialogueBox.addEventListener('click', () => this.advanceDialogue());
       UI.btnNextLevel.addEventListener('click', () => {
         const nextId = this.level.id + 1;
