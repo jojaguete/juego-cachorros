@@ -1437,7 +1437,9 @@
     statItems: document.getElementById('statItems'),
     statBugs: document.getElementById('statBugs'),
     gameOverOverlay: document.getElementById('gameOverOverlay'),
-    touchControls: document.getElementById('touchControls')
+    touchControls: document.getElementById('touchControls'),
+    rotateOverlay: document.getElementById('rotateOverlay'),
+    rotateCanvas: document.getElementById('rotateCanvas')
   };
 
   const Game = {
@@ -1461,13 +1463,94 @@
     time: 0,
     lastTimestamp: 0,
     loadingTimer: null,
+    isPortraitPaused: false,
 
     init() {
       Input.init();
       this.renderCharacterPreviews();
       this.bindUI();
+      this.checkOrientation();
+      window.addEventListener('resize', () => this.checkOrientation());
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => this.checkOrientation(), 120);
+      });
       this.showLoadingScreen('🐾 Aventuras de Cachorros', 1100, () => this.openMenu());
       requestAnimationFrame((ts) => this.loop(ts));
+    },
+
+    checkOrientation() {
+      const isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+
+      if (isPortrait) {
+        if (!this.isPortraitPaused) {
+          this.isPortraitPaused = true;
+          Input.clearAll();
+        }
+        if (UI.rotateOverlay) UI.rotateOverlay.classList.remove('hidden');
+      } else {
+        if (this.isPortraitPaused) {
+          this.isPortraitPaused = false;
+          this.lastTimestamp = 0;
+        }
+        if (UI.rotateOverlay) UI.rotateOverlay.classList.add('hidden');
+      }
+    },
+
+    drawRotateScene() {
+      const c = UI.rotateCanvas;
+      if (!c) return;
+      const rctx = c.getContext('2d');
+      rctx.clearRect(0, 0, c.width, c.height);
+
+      // Suelo sutil bajo los cachorros
+      rctx.fillStyle = 'rgba(217, 160, 102, 0.2)';
+      rctx.beginPath();
+      rctx.ellipse(140, 118, 110, 10, 0, 0, Math.PI * 2);
+      rctx.fill();
+
+      // Milo a la izquierda mirando al móvil
+      Renderer.drawPuppy(rctx, 'cat', 26, 70, 44, 48, 1, false, this.time * 1.4, true, false);
+      // Toby a la derecha mirando al móvil
+      Renderer.drawPuppy(rctx, 'dog', 210, 70, 44, 48, -1, false, this.time * 1.6, true, false);
+
+      // Teléfono animado en el centro girando de vertical a horizontal
+      const cycle = (this.time % 2.4) / 2.4;
+      let angle = 0;
+      if (cycle > 0.25 && cycle < 0.65) {
+        const p = (cycle - 0.25) / 0.4;
+        angle = (Math.PI / 2) * (p * p * (3 - 2 * p));
+      } else if (cycle >= 0.65 && cycle < 0.9) {
+        angle = Math.PI / 2;
+      }
+
+      rctx.save();
+      rctx.translate(140, 62);
+
+      // Flecha curva indicando el giro
+      rctx.strokeStyle = '#fbbf24';
+      rctx.lineWidth = 3;
+      rctx.beginPath();
+      rctx.arc(0, 0, 38, -Math.PI * 0.75, -Math.PI * 0.1);
+      rctx.stroke();
+      rctx.fillStyle = '#fbbf24';
+      rctx.beginPath();
+      rctx.moveTo(39, -12);
+      rctx.lineTo(31, -20);
+      rctx.lineTo(43, -22);
+      rctx.closePath();
+      rctx.fill();
+
+      // Cuerpo del móvil rotando
+      rctx.rotate(angle);
+      rctx.fillStyle = '#334155';
+      Renderer.drawRoundedRect(rctx, -18, -30, 36, 60, 7);
+      rctx.fill();
+      rctx.strokeStyle = '#fde68a';
+      rctx.lineWidth = 2.5;
+      rctx.stroke();
+      rctx.fillStyle = '#38bdf8';
+      rctx.fillRect(-13, -22, 26, 42);
+      rctx.restore();
     },
 
     showLoadingScreen(titleText, durationMs, onDone) {
@@ -2143,6 +2226,12 @@
       const dt = Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);
       this.lastTimestamp = timestamp;
       this.time += dt;
+
+      if (this.isPortraitPaused) {
+        this.drawRotateScene();
+        requestAnimationFrame((ts) => this.loop(ts));
+        return;
+      }
 
       if (this.state === 'INTRO_ANIM') {
         this.introTimer += dt;

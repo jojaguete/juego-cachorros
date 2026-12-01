@@ -603,3 +603,47 @@ h2 {
   font-size: 0.76rem;
   color: var(--text-muted);
 }
+
+/* ==================== PANTALLA GIRAR MÓVIL ==================== */
+#loadingOverlay {
+  z-index: 100; /* Siempre encima durante la carga inicial */
+}
+
+#rotateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: radial-gradient(circle at center, #2d211b 0%, #16100d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.rotate-content {
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#rotateCanvas {
+  width: 260px;
+  height: 130px;
+}
+
+#rotateOverlay h2 {
+  font-size: 1.45rem;
+  color: #fde68a;
+  text-shadow: 0 2px 0 #78350f;
+  margin: 0;
+}
+
+#rotateOverlay p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
