@@ -13,28 +13,49 @@
   const MAX_AVAILABLE_LEVEL = AVAILABLE_LEVEL_IDS.length ? Math.max(...AVAILABLE_LEVEL_IDS) : 1;
 
   /* =====================================================================
-     0. CARGADOR DE SPRITES PNG (MILO, TOBY Y DUEÑO)
+     0. CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO Y 7 ENEMIGOS)
   ===================================================================== */
   const SpriteLoader = {
     images: {},
     loadedCount: 0,
     totalCount: 0,
     files: {
+      // Milo (6 poses)
       milo_idle: 'images/sprites/milo_idle.png',
       milo_walk1: 'images/sprites/milo_walk1.png',
       milo_walk2: 'images/sprites/milo_walk2.png',
       milo_jump: 'images/sprites/milo_jump.png',
       milo_crouch: 'images/sprites/milo_crouch.png',
+      milo_crouch_walk: 'images/sprites/milo_crouch_walk.png',
 
+      // Toby (6 poses)
       toby_idle: 'images/sprites/toby_idle.png',
       toby_walk1: 'images/sprites/toby_walk1.png',
       toby_walk2: 'images/sprites/toby_walk2.png',
       toby_jump: 'images/sprites/toby_jump.png',
       toby_crouch: 'images/sprites/toby_crouch.png',
+      toby_crouch_walk: 'images/sprites/toby_crouch_walk.png',
 
+      // Dueño (3 poses)
       owner_idle: 'images/sprites/owner_idle.png',
       owner_walk1: 'images/sprites/owner_walk1.png',
-      owner_walk2: 'images/sprites/owner_walk2.png'
+      owner_walk2: 'images/sprites/owner_walk2.png',
+
+      // 7 Enemigos (2 poses cada uno)
+      beetle_1: 'images/sprites/beetle_1.png',
+      beetle_2: 'images/sprites/beetle_2.png',
+      spider_1: 'images/sprites/spider_1.png',
+      spider_2: 'images/sprites/spider_2.png',
+      snail_1: 'images/sprites/snail_1.png',
+      snail_2: 'images/sprites/snail_2.png',
+      bee_1: 'images/sprites/bee_1.png',
+      bee_2: 'images/sprites/bee_2.png',
+      mouse_1: 'images/sprites/mouse_1.png',
+      mouse_2: 'images/sprites/mouse_2.png',
+      pigeon_1: 'images/sprites/pigeon_1.png',
+      pigeon_2: 'images/sprites/pigeon_2.png',
+      squirrel_1: 'images/sprites/squirrel_1.png',
+      squirrel_2: 'images/sprites/squirrel_2.png'
     },
 
     init() {
@@ -351,7 +372,7 @@
   };
 
   /* =====================================================================
-     4. RENDERIZADO 16-BIT + SPRITES PNG (MILO, TOBY, DUEÑO)
+     4. RENDERIZADO 16-BIT + SPRITES PNG (MILO, TOBY, DUEÑO Y ENEMIGOS)
   ===================================================================== */
   const Renderer = {
     drawRoundedRect(ctx, x, y, w, h, r) {
@@ -402,11 +423,10 @@
       const img = SpriteLoader.get(key) || SpriteLoader.get('owner_idle');
 
       if (img) {
-        this.drawPngBottomCentered(ctx, img, ox, oy, 104, facing < 0);
+        this.drawPngBottomCentered(ctx, img, ox, oy + 2, 104, facing < 0);
         return;
       }
 
-      // Fallback si la imagen aún no está disponible
       ctx.save();
       ctx.translate(ox, oy - walkBob);
       ctx.scale(facing, 1);
@@ -1107,33 +1127,36 @@
     drawPuppy(ctx, charId, x, y, w, h, facing, crouching, walkPhase, onGround, hurtFlash = false) {
       const isCat = charId === 'cat';
       const prefix = isCat ? 'milo' : 'toby';
-      let key = `${prefix}_idle`;
+      const isMoving = walkPhase > 0.05 && Math.abs(Game.player ? Game.player.vx : 0) > 10;
 
-      // Milo más compacto (46px) y Toby un poco más grande (58px)
+      let key = `${prefix}_idle`;
       let targetH = isCat ? 46 : 58;
 
       if (crouching) {
-        key = `${prefix}_crouch`;
         targetH = isCat ? 30 : 37;
+        if (isMoving) {
+          const frame = Math.floor(walkPhase * 8) % 2;
+          key = frame === 0 ? `${prefix}_crouch` : `${prefix}_crouch_walk`;
+        } else {
+          key = `${prefix}_crouch`;
+        }
       } else if (!onGround) {
         key = `${prefix}_jump`;
         targetH = isCat ? 50 : 62;
-      } else if (walkPhase > 0.05 && Math.abs(Game.player ? Game.player.vx : 0) > 10) {
+      } else if (isMoving) {
         const frame = Math.floor(walkPhase * 8) % 2;
         key = frame === 0 ? `${prefix}_walk1` : `${prefix}_walk2`;
       }
 
-      const img = SpriteLoader.get(key) || SpriteLoader.get(`${prefix}_idle`);
+      const img = SpriteLoader.get(key) || SpriteLoader.get(`${prefix}_crouch`) || SpriteLoader.get(`${prefix}_idle`);
       if (img) {
         ctx.save();
         if (hurtFlash) ctx.globalAlpha = 0.45;
-        // +3px en vertical para que las patitas apoyen firmes sin flotar sobre bancos
         this.drawPngBottomCentered(ctx, img, x + w / 2, y + h + 3, targetH, facing < 0);
         ctx.restore();
         return;
       }
 
-      // Fallback si las imágenes PNG aún están cargando
       ctx.save();
       if (hurtFlash) ctx.globalAlpha = 0.45;
       this.drawPixelBox(ctx, x, y, w, h, isCat ? '#f97316' : '#18181b', null, null, 8);
@@ -1159,8 +1182,28 @@
 
       const cx = x + en.w / 2;
       const bottom = Math.round(en.y + en.h);
-      const frame = Math.floor(time * (en.type === 'bee' || en.type === 'pigeon' ? 12 : 6)) % 2;
+      const speed = (en.type === 'bee' || en.type === 'pigeon') ? 12 : 7;
+      const frame = Math.floor(time * speed) % 2;
 
+      // Intentar dibujar el sprite PNG recortado
+      const pngKey = `${en.type}_${frame + 1}`;
+      const img = SpriteLoader.get(pngKey) || SpriteLoader.get(`${en.type}_1`);
+      if (img) {
+        const heights = {
+          beetle: 28,
+          spider: 30,
+          snail: 30,
+          bee: 32,
+          mouse: 28,
+          pigeon: 38,
+          squirrel: 38
+        };
+        const targetH = heights[en.type] || 30;
+        this.drawPngBottomCentered(ctx, img, cx, bottom + 2, targetH, en.vx < 0);
+        return;
+      }
+
+      // Fallback procedural de sprites.js si aún falta algún PNG
       if (window.PixelSprites) {
         const scale = (en.type === 'squirrel' || en.type === 'pigeon') ? 2.15 : 2.1;
         window.PixelSprites.draw(ctx, en.type, cx, bottom, scale, en.vx < 0, frame);
@@ -1277,8 +1320,8 @@
       rctx.ellipse(140, 118, 110, 10, 0, 0, Math.PI * 2);
       rctx.fill();
 
-      Renderer.drawPuppy(rctx, 'cat', 26, 70, 44, 48, 1, false, this.time * 1.4, true, false);
-      Renderer.drawPuppy(rctx, 'dog', 210, 70, 44, 48, -1, false, this.time * 1.6, true, false);
+      Renderer.drawPuppy(rctx, 'cat', 26, 70, 44, 48, 1, false, 0, true, false);
+      Renderer.drawPuppy(rctx, 'dog', 210, 70, 44, 48, -1, false, 0, true, false);
 
       const cycle = (this.time % 2.4) / 2.4;
       let angle = 0;
