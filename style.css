@@ -53,6 +53,26 @@ html, body {
   image-rendering: auto;
 }
 
+/* ==================== AVISO PANTALLA COMPLETA (iOS) ==================== */
+#fsToast {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--wood-dark);
+  border: 3px solid #38bdf8;
+  outline: 3px solid var(--outline);
+  color: var(--text-light);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  z-index: 95;
+  max-width: min(90vw, 460px);
+  text-align: center;
+  box-shadow: 0 6px 0 var(--outline);
+}
+
 /* ==================== OVERLAYS & PANELES ESTILO MADERA 16-BIT ==================== */
 .overlay {
   position: absolute;
@@ -72,8 +92,9 @@ html, body {
 }
 
 .card {
+  position: relative;
   width: 100%;
-  max-width: 790px;
+  max-width: 770px;
   max-height: 100%;
   background: repeating-linear-gradient(
     0deg,
@@ -85,7 +106,7 @@ html, body {
   border: 4px solid var(--rope-gold);
   outline: 4px solid var(--outline);
   border-radius: 16px;
-  padding: clamp(10px, 2.2vh, 20px) clamp(14px, 2.5vw, 24px);
+  padding: clamp(10px, 2vh, 18px) clamp(14px, 2.5vw, 24px);
   box-shadow:
     inset 0 0 0 3px #6b3b20,
     0 8px 0 var(--outline),
@@ -94,6 +115,37 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.menu-card {
+  max-width: 680px;
+}
+
+.corner-fs-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: var(--wood-light);
+  border: 2px solid var(--outline);
+  color: var(--gold-bright);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--outline);
+  cursor: pointer;
+}
+
+.corner-fs-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+@media all and (display-mode: standalone) {
+  .ios-standalone .btn-fullscreen-trigger {
+    display: none !important;
+  }
 }
 
 /* ==================== PANTALLA DE CARGA ==================== */
@@ -111,8 +163,8 @@ html, body {
 }
 
 .menu-logo {
-  max-height: clamp(46px, 11vh, 86px);
-  max-width: 75%;
+  max-height: clamp(46px, 12vh, 86px);
+  max-width: 72%;
   object-fit: contain;
   margin: 0 auto 4px;
   display: block;
@@ -146,11 +198,11 @@ html, body {
   text-shadow: 0 2px 0 var(--outline);
 }
 
-/* ==================== TÍTULOS ESTILO LOGO (NÍTIDOS EN PC) ==================== */
+/* ==================== TÍTULOS ==================== */
 h1 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.25rem, 3.6vh, 2.25rem);
+  font-size: clamp(1.25rem, 3.5vh, 2.2rem);
   color: var(--gold-bright);
   text-shadow: 0 3px 0 #4a1c08, 0 5px 0 var(--outline);
   margin-bottom: 4px;
@@ -160,25 +212,27 @@ h1 {
 h2 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.1rem, 2.9vh, 1.65rem);
+  font-size: clamp(1.08rem, 2.8vh, 1.6rem);
   color: #ffcf5c;
   text-shadow: 0 2px 0 #4a1c08, 0 4px 0 var(--outline);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .subtitle {
-  font-size: clamp(0.76rem, 2vh, 0.96rem);
+  font-size: clamp(0.75rem, 1.95vh, 0.94rem);
   color: var(--text-muted);
-  margin-bottom: clamp(8px, 1.8vh, 14px);
+  margin-bottom: clamp(8px, 1.6vh, 13px);
   text-shadow: 0 1px 0 var(--outline);
 }
 
-/* ==================== RANURAS DE GUARDADO ==================== */
-.slots-grid {
+/* ==================== 2 RANURAS DE GUARDADO ==================== */
+.slots-grid.two-slots {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(8px, 1.5vw, 12px);
-  margin-bottom: clamp(6px, 1.4vh, 12px);
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(10px, 2vw, 18px);
+  margin: 0 auto clamp(6px, 1.4vh, 12px);
+  width: 100%;
+  max-width: 560px;
 }
 
 .slot-card {
@@ -186,11 +240,11 @@ h2 {
   border: 3px solid #7d4724;
   outline: 2px solid var(--outline);
   border-radius: 12px;
-  padding: clamp(8px, 1.6vh, 13px) 10px;
+  padding: clamp(9px, 1.7vh, 14px) 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 7px;
   box-shadow: inset 0 2px 0 rgba(255, 210, 125, 0.12), 0 4px 0 var(--outline);
   transition: transform 0.1s ease, border-color 0.1s ease;
 }
@@ -203,16 +257,16 @@ h2 {
 .slot-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(0.9rem, 2.2vh, 1.08rem);
+  font-size: clamp(0.95rem, 2.3vh, 1.12rem);
   color: var(--gold-bright);
   text-shadow: 0 2px 0 var(--outline);
 }
 
 .slot-info {
-  font-size: clamp(0.74rem, 1.8vh, 0.85rem);
+  font-size: clamp(0.76rem, 1.9vh, 0.86rem);
   color: var(--text-muted);
-  line-height: 1.3;
-  min-height: 36px;
+  line-height: 1.35;
+  min-height: 38px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -225,42 +279,111 @@ h2 {
 }
 
 .slot-actions .btn {
-  padding: clamp(6px, 1.4vh, 9px) 10px;
-  font-size: clamp(0.78rem, 1.9vh, 0.9rem);
+  padding: clamp(6px, 1.4vh, 9px) 12px;
+  font-size: clamp(0.8rem, 2vh, 0.92rem);
 }
 
-/* ==================== SELECTOR DE FASES ==================== */
-.level-bar {
+/* ==================== BOTÓN DE FASES + MODAL CON CANDADOS ==================== */
+.level-picker-row {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: clamp(8px, 1.6vh, 12px);
-  flex-wrap: wrap;
+  margin-bottom: clamp(6px, 1.4vh, 11px);
 }
 
-.lvl-pill {
-  border: 3px solid #7d4724;
-  background: var(--wood-dark);
-  color: var(--text-light);
-  padding: 6px 12px;
-  border-radius: 10px;
+.btn-open-levels {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #14532d;
+  border: 3px solid #4ade80;
+  outline: 2px solid var(--outline);
+  color: #dcfce7;
+  padding: clamp(6px, 1.3vh, 8px) 16px;
+  border-radius: 12px;
   font-family: var(--font-display);
+  font-size: clamp(0.82rem, 2vh, 0.94rem);
   font-weight: 700;
-  font-size: clamp(0.75rem, 1.9vh, 0.88rem);
   box-shadow: 0 3px 0 var(--outline);
   cursor: pointer;
-  transition: transform 0.08s ease;
 }
 
-.lvl-pill.active {
+.btn-open-levels:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--outline);
+}
+
+.badge-change {
+  background: #4ade80;
+  color: #052e16;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.levels-modal-card {
+  max-width: 680px;
+}
+
+.levels-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.level-tile {
+  background: var(--wood-dark);
+  border: 3px solid #7d4724;
+  outline: 2px solid var(--outline);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--text-light);
+  font-family: var(--font-display);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 3px 0 var(--outline);
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.level-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+}
+
+.level-tile.selected {
   border-color: #4ade80;
   background: #14532d;
-  color: #dcfce7;
 }
 
-.lvl-pill:disabled {
-  opacity: 0.45;
+.level-tile:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+  background: #1c0f08;
+}
+
+.level-tile-top {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--gold-bright);
+}
+
+.level-tile:disabled .level-tile-top {
+  color: #9ca3af;
+}
+
+.level-tile-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.level-tile-status {
+  font-size: 0.73rem;
+  font-weight: 700;
+  margin-top: 2px;
 }
 
 /* ==================== BOTONES ARCADE ==================== */
@@ -308,7 +431,7 @@ h2 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: clamp(8px, 1.8vh, 14px);
+  margin-top: clamp(7px, 1.6vh, 13px);
 }
 
 /* ==================== SELECCIÓN DE PERSONAJE ==================== */
@@ -316,7 +439,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  margin: 4px 0;
+  margin: 2px 0;
 }
 
 .char-card {
@@ -324,14 +447,14 @@ h2 {
   border: 3px solid #7d4724;
   outline: 2px solid var(--outline);
   border-radius: 14px;
-  padding: clamp(8px, 1.5vh, 12px);
+  padding: clamp(7px, 1.4vh, 11px);
   cursor: pointer;
   box-shadow: 0 4px 0 var(--outline);
   transition: transform 0.1s ease, border-color 0.1s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .char-card:hover {
@@ -342,8 +465,8 @@ h2 {
 .char-card.dog:hover { border-color: var(--gold-bright); }
 
 .char-preview {
-  width: 88px;
-  height: clamp(54px, 12vh, 72px);
+  width: 84px;
+  height: clamp(50px, 11vh, 68px);
   border-radius: 10px;
   background: #1d0f08;
   border: 2px solid #6b3b20;
@@ -351,14 +474,14 @@ h2 {
 }
 
 .char-name {
-  font-size: clamp(0.95rem, 2.3vh, 1.14rem);
+  font-size: clamp(0.92rem, 2.2vh, 1.1rem);
   font-weight: 700;
   color: var(--gold-bright);
   text-shadow: 0 2px 0 var(--outline);
 }
 
 .char-trait {
-  font-size: clamp(0.72rem, 1.7vh, 0.82rem);
+  font-size: clamp(0.7rem, 1.65vh, 0.8rem);
   color: var(--text-muted);
   line-height: 1.25;
 }
@@ -367,9 +490,9 @@ h2 {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   margin-top: 2px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   text-align: left;
 }
 
@@ -380,13 +503,13 @@ h2 {
 }
 
 .stat-row span {
-  width: 66px;
+  width: 64px;
   color: var(--text-muted);
 }
 
 .stat-bar {
   flex: 1;
-  height: 8px;
+  height: 7px;
   background: #140a05;
   border: 2px solid var(--outline);
   border-radius: 4px;
@@ -415,12 +538,12 @@ h2 {
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   background: rgba(44, 23, 13, 0.92);
   border: 3px solid var(--rope-gold);
   outline: 2px solid var(--outline);
   border-radius: 12px;
-  padding: 5px 12px;
+  padding: 5px 11px;
   pointer-events: auto;
   box-shadow: 0 4px 0 var(--outline);
 }
@@ -435,7 +558,7 @@ h2 {
 .hud-stat {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   color: var(--gold-bright);
   text-shadow: 0 2px 0 var(--outline);
   white-space: nowrap;
@@ -459,7 +582,7 @@ h2 {
   box-shadow: none;
 }
 
-/* ==================== CUADRO DE DIÁLOGO ==================== */
+/* ==================== CUADRO DE DIÁLOGO (ARRIBA) ==================== */
 #dialogueBox {
   position: absolute;
   top: max(14px, env(safe-area-inset-top, 14px));
@@ -673,37 +796,4 @@ h2 {
   color: var(--text-muted);
   line-height: 1.45;
   margin: 0;
-}
-
-/* Ajuste específico para pantallas estrechas */
-@media (orientation: portrait) and (max-width: 700px) {
-  .slots-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .slot-card {
-    flex-direction: row;
-    align-items: center;
-    text-align: left;
-    padding: 8px 10px;
-    gap: 8px;
-  }
-  .slot-title {
-    min-width: 78px;
-    font-size: 0.85rem;
-  }
-  .slot-info {
-    flex: 1;
-    min-height: auto;
-    font-size: 0.74rem;
-  }
-  .slot-actions {
-    flex-direction: row;
-    flex-shrink: 0;
-  }
-  .slot-actions .btn {
-    padding: 7px 9px;
-    font-size: 0.75rem;
-  }
-  .char-grid { grid-template-columns: 1fr; }
 }

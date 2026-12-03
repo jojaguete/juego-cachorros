@@ -536,16 +536,17 @@
     ],
 
     /* ==================== COLECCIONABLES ==================== */
+    /* ==================== COLECCIONABLES ==================== */
     fish: [
       [
         '......kkkk......',
-        '.....kuuuuk.....',
-        '.kk..kaaaakk....',
-        'kuukkaawwaaak...',
-        'kuukkaaaaaawkk..',
-        'kuuukaaaaaaakk..',
-        'kuukkaaasaaak...',
-        '.kk..ksssskk....',
+        '.....kffffk.....',
+        '.kk..koooookk...',
+        'kffkkoowwoooak..',
+        'kffkkoooooowkk..',
+        'kfffkoooooookk..',
+        'kffkkooooyook...',
+        '.kk..kyyyykk....',
         '......kkkk......',
         '................'
       ]
@@ -581,6 +582,21 @@
         'kccck......kccck',
         '.kkk........kkk.',
         '................'
+      ]
+    ],
+
+    steak: [
+      [
+        '....kkkkkk......',
+        '..kkcccccckk....',
+        '.kccppprrrcck...',
+        'kcpprrrrrrrrkkkk',
+        'kcrrrrrwwwrrwwww',
+        'kcrrrrrwwwrrcccc',
+        'kbrrrrrrrrrrkkkk',
+        '.kbbbrrrrrcck...',
+        '..kkbbbbcckk....',
+        '....kkkkkk......'
       ]
     ],
 

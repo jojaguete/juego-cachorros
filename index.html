@@ -10,7 +10,6 @@
   <link rel="manifest" href="manifest.json" />
   <title>Aventuras de Cachorros</title>
 
-  <!-- Tipografía estilo arcade/pixel-art cálido -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -20,6 +19,9 @@
 <body>
   <div id="app">
     <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <!-- AVISO DE PANTALLA COMPLETA (iPhone / Safari) -->
+    <div id="fsToast" class="hidden"></div>
 
     <!-- PANTALLA DE CARGA INICIAL / TRANSICIÓN ENTRE FASES -->
     <div id="loadingOverlay" class="overlay">
@@ -39,7 +41,7 @@
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- HUD EN PARTIDA -->
     <div id="hud" class="hidden">
       <div class="hud-group">
         <div class="hearts" id="hudHearts">❤️❤️❤️</div>
@@ -48,8 +50,8 @@
       <div class="hud-group">
         <div class="hud-stat" id="hudLevel">Nivel 1: El Salón</div>
         <div class="hud-stat" id="hudScore">⭐ 0</div>
+        <button class="hud-btn btn-fullscreen-trigger" title="Pantalla completa">⛶</button>
         <button class="hud-btn" id="btnQuickRestart" title="Reiniciar fase">🔄</button>
-        <button class="hud-btn" id="btnFullscreen" title="Pantalla completa">⛶</button>
         <button class="hud-btn" id="btnMute" title="Sonido">🔊</button>
         <button class="hud-btn" id="btnPauseMenu">Menú</button>
       </div>
@@ -64,9 +66,10 @@
       </div>
     </div>
 
-    <!-- MAIN MENU (3 SAVE SLOTS) -->
+    <!-- MENÚ PRINCIPAL (2 RANURAS DE GUARDADO) -->
     <div id="menuOverlay" class="overlay hidden">
-      <div class="card">
+      <div class="card menu-card">
+        <button class="corner-fs-btn btn-fullscreen-trigger" title="Pantalla completa">⛶ Pantalla completa</button>
         <img
           src="images/logo.png"
           alt="Logo Aventuras de Cachorros"
@@ -75,62 +78,46 @@
         />
         <h1>🐾 Aventuras de Cachorros</h1>
         <p class="subtitle">Elige una ranura de guardado en tu dispositivo para comenzar</p>
-        <div class="slots-grid" id="slotsContainer"></div>
+        <div class="slots-grid two-slots" id="slotsContainer"></div>
         <p class="controls-footer">
           PC: Flechas / WASD (↓ agacharse, Espacio/↑ saltar) · Móvil: Izq./Der. (pulgar izq.) y Agach./Saltar (pulgar der.)
         </p>
       </div>
     </div>
 
-    <!-- LEVEL & CHARACTER SELECT -->
+    <!-- PREPARACIÓN DE AVENTURA (BOTÓN DE FASES + ELECCIÓN DE CACHORRO) -->
     <div id="charOverlay" class="overlay hidden">
       <div class="card">
+        <button class="corner-fs-btn btn-fullscreen-trigger" title="Pantalla completa">⛶</button>
         <h2>Prepara tu Aventura</h2>
-        <p class="subtitle" id="charSlotLabel">Partida 1 · Selecciona fase y cachorro</p>
+        <p class="subtitle" id="charSlotLabel" style="margin-bottom:6px;">Partida 1 · Elige cachorro</p>
 
-        <div class="level-bar" id="levelSelectorBar"></div>
+        <div class="level-picker-row">
+          <button class="btn-open-levels" id="btnOpenLevelsModal">
+            <span id="selectedLevelBtnText">🗺️ Fase: Nivel 1: El Salón</span>
+            <span class="badge-change">Cambiar fase ▾</span>
+          </button>
+        </div>
 
         <div class="char-grid">
           <div class="char-card cat" id="pickCat">
             <canvas class="char-preview" id="previewCat" width="96" height="76"></canvas>
-            <div class="char-name">Milo (Gato)</div>
-            <div class="char-trait">Salto muy alto y gran agilidad.<br>Recoge 🐟 peces y 🧶 ovillos.</div>
-            <div class="stat-list">
-              <div class="stat-row">
-                <span>Salto</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:94%;background:#ff9f1c"></div></div>
-              </div>
-              <div class="stat-row">
-                <span>Agilidad</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:90%;background:#ffbf3c"></div></div>
-              </div>
-              <div class="stat-row">
-                <span>Velocidad</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:72%;background:#fde68a"></div></div>
-              </div>
+            <div class="char-name">Milo</div>
+            <div class="char-trait">
+              Curioso, dormilón y rey de las siestas al sol.<br>
+              Recoge <img src="images/sprites/fish.png" alt="Pez" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;" /> peces y <img src="images/sprites/yarn.png" alt="Ovillo" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;" /> ovillos.
             </div>
-            <button class="btn btn-cat" style="width:100%;margin-top:4px;">Jugar con Milo</button>
+            <button class="btn btn-cat" style="width:100%;margin-top:6px;">Jugar con Milo</button>
           </div>
 
           <div class="char-card dog" id="pickDog">
             <canvas class="char-preview" id="previewDog" width="96" height="76"></canvas>
-            <div class="char-name">Toby (Perro)</div>
-            <div class="char-trait">Carrera más rápida y potente.<br>Recoge 🦴 huesos y premios.</div>
-            <div class="stat-list">
-              <div class="stat-row">
-                <span>Velocidad</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:95%;background:#d97706"></div></div>
-              </div>
-              <div class="stat-row">
-                <span>Salto</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:76%;background:#f59e0b"></div></div>
-              </div>
-              <div class="stat-row">
-                <span>Agilidad</span>
-                <div class="stat-bar"><div class="stat-fill" style="width:78%;background:#eab308"></div></div>
-              </div>
+            <div class="char-name">Toby</div>
+            <div class="char-trait">
+              Glotón, leal y siempre moviendo la cola.<br>
+              Recoge <img src="images/sprites/bone.png" alt="Hueso" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;" /> huesos y <img src="images/sprites/steak.png" alt="Filete" style="width:18px;height:18px;vertical-align:middle;image-rendering:pixelated;" /> filetes.
             </div>
-            <button class="btn btn-dog" style="width:100%;margin-top:4px;">Jugar con Toby</button>
+            <button class="btn btn-dog" style="width:100%;margin-top:6px;">Jugar con Toby</button>
           </div>
         </div>
         <div class="btn-row">
@@ -139,7 +126,19 @@
       </div>
     </div>
 
-    <!-- NARRATIVE / INTRO DIALOGUE -->
+    <!-- VENTANA MODAL DE SELECCIÓN DE FASES (CON CANDADOS Y REJUGABILIDAD) -->
+    <div id="levelsModalOverlay" class="overlay hidden" style="z-index: 35;">
+      <div class="card levels-modal-card">
+        <h2>🗺️ Selecciona una Fase</h2>
+        <p class="subtitle">Puedes volver a jugar cualquier nivel ya completado</p>
+        <div class="levels-modal-grid" id="levelsModalGrid"></div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btnCloseLevelsModal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIÁLOGO NARRATIVO (ARRIBA PARA NO TAPAR PERSONAJES) -->
     <div id="dialogueBox" class="hidden">
       <div class="dialogue-header">
         <span class="dialogue-speaker" id="dialogueSpeaker">Milo</span>
@@ -149,7 +148,7 @@
       <div class="dialogue-hint">Toca aquí o pulsa Espacio para continuar ▶</div>
     </div>
 
-    <!-- LEVEL COMPLETE -->
+    <!-- NIVEL COMPLETADO -->
     <div id="completeOverlay" class="overlay hidden">
       <div class="card">
         <h1 id="completeTitle">🎉 ¡Nivel Completado!</h1>
@@ -189,7 +188,7 @@
       </div>
     </div>
 
-    <!-- TOUCH CONTROLS -->
+    <!-- CONTROLES TÁCTILES -->
     <div id="touchControls" class="hidden">
       <div class="touch-dpad">
         <button class="tbtn" data-action="left" aria-label="Izquierda">◀</button>
@@ -207,7 +206,6 @@
   <script src="levels/level-03.js"></script>
   <script src="levels/level-04.js"></script>
   <script src="levels/level-05.js"></script>
-  <script src="sprites.js"></script>
   <script src="engine.js"></script>
 </body>
 </html>

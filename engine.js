@@ -6,6 +6,7 @@
   const FLOOR_Y = 468;
   const STORAGE_KEY = 'aventuras_cachorros_saves_v1';
   const OUTLINE = '#1a0b05';
+  const VISIBLE_SLOTS = 2; // 2 ranuras activas (3ª reservada para eventos especiales)
 
   window.GAME_LEVELS = window.GAME_LEVELS || {};
   const LEVELS = window.GAME_LEVELS;
@@ -13,7 +14,7 @@
   const MAX_AVAILABLE_LEVEL = AVAILABLE_LEVEL_IDS.length ? Math.max(...AVAILABLE_LEVEL_IDS) : 1;
 
   /* =====================================================================
-     0. CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO Y 7 ENEMIGOS)
+     0. CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO, ENEMIGOS Y PREMIOS)
   ===================================================================== */
   const SpriteLoader = {
     images: {},
@@ -55,7 +56,13 @@
       pigeon_1: 'images/sprites/pigeon_1.png',
       pigeon_2: 'images/sprites/pigeon_2.png',
       squirrel_1: 'images/sprites/squirrel_1.png',
-      squirrel_2: 'images/sprites/squirrel_2.png'
+      squirrel_2: 'images/sprites/squirrel_2.png',
+
+      // 4 Coleccionables PNG Pixel-Art
+      fish: 'images/sprites/fish.png',
+      yarn: 'images/sprites/yarn.png',
+      bone: 'images/sprites/bone.png',
+      steak: 'images/sprites/steak.png'
     },
 
     init() {
@@ -82,18 +89,27 @@
   };
 
   const LOADING_TIPS = [
-    'Consejo: Milo salta mucho más alto para alcanzar estanterías, toldos y ramas.',
-    'Consejo: Toby corre más rápido para esquivar enemigos y cruzar zonas largas.',
+    'Consejo: Milo y Toby tienen la máxima velocidad, agilidad y salto para explorar cada rincón.',
+    'Consejo: Recoge los ovillos y los filetes T-Bone para sumar 150 puntos extra.',
     'Consejo: Salta encima de insectos, ratones, palomas y ardillas para derrotarlos.',
     'Consejo: Mantén pulsado ▼ Agach. a la derecha mientras corres con ▶ a la izquierda.'
   ];
 
   const INTRO_STORY_LINES = [
-    { speaker: 'Toby', char: 'dog', text: '¡Guau, Milo! Nuestro dueño acaba de salir por la puerta con mucha prisa y se ha dejado su gorra favorita.' },
+    { speaker: 'Toby', char: 'dog', text: '¡Guau, Milo! Nuestro dueño acaba de salir por la puerta con mucha prisa y ha tirado su gorra del perchero.' },
     { speaker: 'Milo', char: 'cat', text: '¡Miau! Además, la puerta del jardín ha quedado entreabierta y han entrado un montón de bichos.' },
     { speaker: 'Toby', char: 'dog', text: '¡Tenemos que cruzar el salón, el jardín, la calle y el parque hasta la estación de tren!' },
     { speaker: 'Milo', char: 'cat', text: '¡Equipo de hermanos listo! Elige quién va primero en cada fase y sigamos su rastro.' }
   ];
+
+  const SHARED_PUPPY_STATS = {
+    speed: 325,
+    accel: 2300,
+    airAccel: 1750,
+    jumpVel: -640,
+    gravity: 1420,
+    crouchSpeed: 165
+  };
 
   const CHARACTERS = {
     cat: {
@@ -101,12 +117,7 @@
       name: 'Milo',
       species: 'Gato',
       emoji: '🐱',
-      speed: 255,
-      accel: 2200,
-      airAccel: 1750,
-      jumpVel: -640,
-      gravity: 1420,
-      crouchSpeed: 140,
+      ...SHARED_PUPPY_STATS,
       badgeColor: '#ff9f1c'
     },
     dog: {
@@ -114,12 +125,7 @@
       name: 'Toby',
       species: 'Perro',
       emoji: '🐶',
-      speed: 325,
-      accel: 2400,
-      airAccel: 1450,
-      jumpVel: -555,
-      gravity: 1520,
-      crouchSpeed: 165,
+      ...SHARED_PUPPY_STATS,
       badgeColor: '#d97706'
     },
     owner: {
@@ -137,14 +143,84 @@
       kind = special ? 'yarn' : 'fish';
       points = special ? 150 : 100;
     } else {
-      kind = special ? 'gold_bone' : 'bone';
+      kind = special ? 'steak' : 'bone';
       points = special ? 150 : 100;
     }
     return { x, y, r: 15, kind, points, collected: false, bobOffset: Math.random() * Math.PI * 2 };
   }
 
   /* =====================================================================
-     1. GUARDADO LOCAL RETROCOMPATIBLE (3 RANURAS)
+     1. PANTALLA COMPLETA (ANDROID NATIVO + AVISO INTELIGENTE EN IPHONE)
+  ===================================================================== */
+  const FullscreenManager = {
+    toastTimer: null,
+    init() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+
+      if (isIOS && isStandalone) {
+        document.body.classList.add('ios-standalone');
+      }
+
+      document.querySelectorAll('.btn-fullscreen-trigger').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggle(isIOS, isStandalone);
+        });
+      });
+
+      document.addEventListener('fullscreenchange', () => this.updateLabels());
+    },
+    updateLabels() {
+      const isFs = !!document.fullscreenElement;
+      document.querySelectorAll('.corner-fs-btn').forEach((btn) => {
+        if (btn.textContent.includes('Pantalla') || btn.textContent.includes('Salir')) {
+          btn.textContent = isFs ? '⛶ Salir' : '⛶ Pantalla completa';
+        }
+      });
+    },
+    showToast(msg) {
+      const el = document.getElementById('fsToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    },
+    async toggle(isIOS, isStandalone) {
+      const docEl = document.documentElement;
+      const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (exitFs) exitFs.call(document);
+        return;
+      }
+
+      if (reqFs && !isIOS) {
+        try {
+          await reqFs.call(docEl);
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          return;
+        } catch (err) {
+          console.warn('No se pudo activar pantalla completa:', err);
+        }
+      }
+
+      if (isIOS && !isStandalone) {
+        this.showToast('📱 En iPhone: pulsa Compartir (↑) en Safari y elige "Añadir a pantalla de inicio" para jugar sin barras.');
+      } else {
+        this.showToast('Pulsa F11 o gira el móvil en horizontal para aprovechar toda la pantalla.');
+      }
+    }
+  };
+
+  /* =====================================================================
+     2. GUARDADO LOCAL RETROCOMPATIBLE (3 RANURAS INTERNAS, 2 VISIBLES)
   ===================================================================== */
   const SaveManager = {
     normalize(slot) {
@@ -214,7 +290,7 @@
   };
 
   /* =====================================================================
-     2. AUDIO PROCEDURAL (WEB AUDIO API)
+     3. AUDIO PROCEDURAL (WEB AUDIO API)
   ===================================================================== */
   const SoundFX = {
     ctx: null,
@@ -261,7 +337,7 @@
   };
 
   /* =====================================================================
-     3. CONTROLES DUALES (TECLADO PC + MULTITOUCH CON ARRASTRE DE DEDO)
+     4. CONTROLES DUALES (TECLADO PC + MULTITOUCH CON ARRASTRE DE DEDO)
   ===================================================================== */
   const Input = {
     keys: { left: false, right: false, down: false, jump: false },
@@ -372,7 +448,7 @@
   };
 
   /* =====================================================================
-     4. RENDERIZADO 16-BIT + SPRITES PNG (MILO, TOBY, DUEÑO Y ENEMIGOS)
+     5. RENDERIZADO 16-BIT + SPRITES PNG + PERCHERO DE PIE
   ===================================================================== */
   const Renderer = {
     drawRoundedRect(ctx, x, y, w, h, r) {
@@ -403,7 +479,7 @@
       ctx.stroke();
     },
 
-    drawPngBottomCentered(ctx, img, cx, bottomY, targetH, flipX = false) {
+    drawPngBottomCentered(ctx, img, cx, bottomY, targetH, flipX = false, scaleY = 1) {
       const scale = targetH / img.naturalHeight;
       const dw = Math.round(img.naturalWidth * scale);
       const dh = Math.round(targetH);
@@ -411,8 +487,49 @@
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(cx), Math.round(bottomY));
-      if (flipX) ctx.scale(-1, 1);
+      ctx.scale(flipX ? -1 : 1, scaleY);
       ctx.drawImage(img, -Math.round(dw / 2), -dh, dw, dh);
+      ctx.restore();
+    },
+
+    drawCoatRack(ctx, rx, ry, wobbleAngle = 0) {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(wobbleAngle);
+
+      this.drawPixelBox(ctx, -22, -9, 44, 9, '#5c3a21', '#8b5a2b', '#3b1f0e', 4);
+      this.drawPixelBox(ctx, -14, -16, 28, 8, '#78350f', '#b45309', null, 3);
+
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-5, -124, 10, 110);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-2, -124, 3, 110);
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-5, -124, 10, 110);
+
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(0, -128, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-4, -110);
+      ctx.quadraticCurveTo(-15, -112, -18, -118);
+      ctx.moveTo(4, -104);
+      ctx.quadraticCurveTo(15, -106, 18, -112);
+      ctx.moveTo(-4, -92);
+      ctx.quadraticCurveTo(-13, -94, -15, -99);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
       ctx.restore();
     },
 
@@ -438,6 +555,9 @@
       ctx.beginPath();
       ctx.arc(0, -87, 13.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = OUTLINE;
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.restore();
     },
 
@@ -1131,28 +1251,43 @@
 
       let key = `${prefix}_idle`;
       let targetH = isCat ? 46 : 58;
+      let scaleY = 1;
+      let bobY = 0;
 
       if (crouching) {
         targetH = isCat ? 30 : 37;
-        if (isMoving) {
-          const frame = Math.floor(walkPhase * 8) % 2;
-          key = frame === 0 ? `${prefix}_crouch` : `${prefix}_crouch_walk`;
-        } else {
+        const crouchKey = isMoving && (Math.floor(walkPhase * 8) % 2 === 1)
+          ? `${prefix}_crouch_walk`
+          : `${prefix}_crouch`;
+        if (SpriteLoader.get(crouchKey)) {
+          key = crouchKey;
+        } else if (SpriteLoader.get(`${prefix}_crouch`)) {
           key = `${prefix}_crouch`;
+        } else {
+          targetH = isCat ? 46 : 58;
+          scaleY = 0.62;
+        }
+        if (isMoving) {
+          bobY = Math.abs(Math.sin(walkPhase * 12)) * 2;
         }
       } else if (!onGround) {
-        key = `${prefix}_jump`;
-        targetH = isCat ? 50 : 62;
+        if (SpriteLoader.get(`${prefix}_jump`)) {
+          key = `${prefix}_jump`;
+          targetH = isCat ? 50 : 62;
+        }
       } else if (isMoving) {
-        const frame = Math.floor(walkPhase * 8) % 2;
-        key = frame === 0 ? `${prefix}_walk1` : `${prefix}_walk2`;
+        const walkKey = (Math.floor(walkPhase * 8) % 2 === 0) ? `${prefix}_walk1` : `${prefix}_walk2`;
+        if (SpriteLoader.get(walkKey)) {
+          key = walkKey;
+        }
+        bobY = Math.abs(Math.sin(walkPhase * 12)) * 3.5;
       }
 
-      const img = SpriteLoader.get(key) || SpriteLoader.get(`${prefix}_crouch`) || SpriteLoader.get(`${prefix}_idle`);
+      const img = SpriteLoader.get(key) || SpriteLoader.get(`${prefix}_idle`);
       if (img) {
         ctx.save();
         if (hurtFlash) ctx.globalAlpha = 0.45;
-        this.drawPngBottomCentered(ctx, img, x + w / 2, y + h + 3, targetH, facing < 0);
+        this.drawPngBottomCentered(ctx, img, x + w / 2, y + h + 3 - bobY, targetH, facing < 0, scaleY);
         ctx.restore();
         return;
       }
@@ -1169,10 +1304,21 @@
       if (x < -30 || x > VIEW_W + 30) return;
       const y = Math.round(item.y + Math.sin(time * 4 + item.bobOffset) * 4);
 
-      if (window.PixelSprites) {
-        const scale = item.kind === 'yarn' ? 2 : 2.1;
-        window.PixelSprites.drawCentered(ctx, item.kind, x, y, scale);
+      const img = SpriteLoader.get(item.kind);
+      if (img) {
+        const isSpecial = item.kind === 'yarn' || item.kind === 'steak';
+        const targetSize = isSpecial ? 34 : 30;
+        this.drawPngBottomCentered(ctx, img, x, y + Math.round(targetSize / 2), targetSize, false);
+        return;
       }
+
+      // Respaldo si falta algún PNG
+      ctx.save();
+      ctx.fillStyle = item.kind === 'yarn' ? '#ec4899' : (item.kind === 'steak' ? '#ef4444' : '#ffd23f');
+      ctx.beginPath();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     },
 
     drawEnemy(ctx, en, camX, time) {
@@ -1185,7 +1331,6 @@
       const speed = (en.type === 'bee' || en.type === 'pigeon') ? 12 : 7;
       const frame = Math.floor(time * speed) % 2;
 
-      // Intentar dibujar el sprite PNG recortado
       const pngKey = `${en.type}_${frame + 1}`;
       const img = SpriteLoader.get(pngKey) || SpriteLoader.get(`${en.type}_1`);
       if (img) {
@@ -1200,19 +1345,12 @@
         };
         const targetH = heights[en.type] || 30;
         this.drawPngBottomCentered(ctx, img, cx, bottom + 2, targetH, en.vx < 0);
-        return;
-      }
-
-      // Fallback procedural de sprites.js si aún falta algún PNG
-      if (window.PixelSprites) {
-        const scale = (en.type === 'squirrel' || en.type === 'pigeon') ? 2.15 : 2.1;
-        window.PixelSprites.draw(ctx, en.type, cx, bottom, scale, en.vx < 0, frame);
       }
     }
   };
 
   /* =====================================================================
-     5. MOTOR DEL JUEGO Y MÁQUINA DE ESTADOS
+     6. MOTOR DEL JUEGO Y MÁQUINA DE ESTADOS
   ===================================================================== */
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -1232,7 +1370,9 @@
     slotsContainer: document.getElementById('slotsContainer'),
     charOverlay: document.getElementById('charOverlay'),
     charSlotLabel: document.getElementById('charSlotLabel'),
-    levelSelectorBar: document.getElementById('levelSelectorBar'),
+    selectedLevelBtnText: document.getElementById('selectedLevelBtnText'),
+    levelsModalOverlay: document.getElementById('levelsModalOverlay'),
+    levelsModalGrid: document.getElementById('levelsModalGrid'),
     dialogueBox: document.getElementById('dialogueBox'),
     dialogueSpeaker: document.getElementById('dialogueSpeaker'),
     dialogueStep: document.getElementById('dialogueStep'),
@@ -1276,6 +1416,7 @@
 
     init() {
       SpriteLoader.init();
+      FullscreenManager.init();
       Input.init();
       this.renderCharacterPreviews();
       this.bindUI();
@@ -1397,6 +1538,12 @@
       document.getElementById('pickCat').addEventListener('click', () => this.launchLevelWithLoading(this.selectedLevelNum, 'cat'));
       document.getElementById('pickDog').addEventListener('click', () => this.launchLevelWithLoading(this.selectedLevelNum, 'dog'));
       document.getElementById('btnBackToSlots').addEventListener('click', () => this.openMenu());
+      document.getElementById('btnOpenLevelsModal').addEventListener('click', () => this.openLevelsModal());
+      document.getElementById('btnCloseLevelsModal').addEventListener('click', () => this.closeLevelsModal());
+      UI.levelsModalOverlay.addEventListener('click', (e) => {
+        if (e.target === UI.levelsModalOverlay) this.closeLevelsModal();
+      });
+
       document.getElementById('btnPauseMenu').addEventListener('click', () => this.openMenu());
       document.getElementById('btnQuickRestart').addEventListener('click', () => {
         if (this.level) this.startLevel(this.level.id, this.charId);
@@ -1405,22 +1552,6 @@
         SoundFX.muted = !SoundFX.muted;
         e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
       });
-      const btnFs = document.getElementById('btnFullscreen');
-      if (btnFs) {
-        const doc = document.documentElement;
-        const fsSupported = !!(doc.requestFullscreen || doc.webkitRequestFullscreen);
-        if (!fsSupported) {
-          btnFs.style.display = 'none';
-        } else {
-          btnFs.addEventListener('click', () => {
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-              (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
-            } else {
-              (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-            }
-          });
-        }
-      }
       UI.dialogueBox.addEventListener('click', () => this.advanceDialogue());
       UI.btnNextLevel.addEventListener('click', () => {
         const nextId = this.level.id + 1;
@@ -1435,29 +1566,58 @@
       document.getElementById('btnGameOverMenu').addEventListener('click', () => this.openMenu());
     },
 
-    renderLevelSelector(unlocked) {
-      UI.levelSelectorBar.innerHTML = '';
+    openLevelsModal() {
+      const unlocked = (this.slotData && this.slotData.unlockedLevel) || 1;
+      UI.levelsModalGrid.innerHTML = '';
+
       AVAILABLE_LEVEL_IDS.forEach((lvlId) => {
         const def = LEVELS[lvlId];
-        const btn = document.createElement('button');
-        btn.className = 'lvl-pill';
         const locked = lvlId > unlocked;
-        btn.disabled = locked;
-        btn.dataset.lvl = String(lvlId);
-        btn.textContent = locked ? `🔒 ${def.shortName}` : `${def.icon || '🐾'} ${def.shortName}`;
-        btn.onclick = () => {
-          if (!locked) this.selectLevelTab(lvlId);
+        const completed = lvlId < unlocked;
+
+        const tile = document.createElement('button');
+        tile.className = 'level-tile';
+        if (lvlId === this.selectedLevelNum) tile.classList.add('selected');
+        tile.disabled = locked;
+
+        let statusBadge = '🔒 Bloqueada';
+        let statusColor = '#9ca3af';
+        if (completed) {
+          statusBadge = '✅ Completada (Rejugar)';
+          statusColor = '#4ade80';
+        } else if (!locked) {
+          statusBadge = '🐾 Disponible ahora';
+          statusColor = '#ffd23f';
+        }
+
+        tile.innerHTML = `
+          <div class="level-tile-top">
+            <span>${locked ? '🔒' : (def.icon || '🐾')} ${def.shortName}</span>
+          </div>
+          <div class="level-tile-desc">${def.name}</div>
+          <div class="level-tile-status" style="color:${statusColor};">${statusBadge}</div>
+        `;
+
+        tile.onclick = () => {
+          if (locked) return;
+          this.selectLevelTab(lvlId);
+          this.closeLevelsModal();
         };
-        UI.levelSelectorBar.appendChild(btn);
+
+        UI.levelsModalGrid.appendChild(tile);
       });
+
+      UI.levelsModalOverlay.classList.remove('hidden');
+    },
+
+    closeLevelsModal() {
+      UI.levelsModalOverlay.classList.add('hidden');
     },
 
     selectLevelTab(lvlNum) {
       this.selectedLevelNum = lvlNum;
-      UI.levelSelectorBar.querySelectorAll('.lvl-pill').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.lvl) === lvlNum);
-      });
       const def = LEVELS[lvlNum] || LEVELS[1];
+      UI.selectedLevelBtnText.textContent = `${def.icon || '🗺️'} Fase: ${def.shortName}`;
       UI.charSlotLabel.textContent = `Partida ${this.activeSlot + 1} · ${def.name}`;
     },
 
@@ -1465,6 +1625,7 @@
       UI.loadingOverlay.classList.add('hidden');
       UI.menuOverlay.classList.add('hidden');
       UI.charOverlay.classList.add('hidden');
+      UI.levelsModalOverlay.classList.add('hidden');
       UI.dialogueBox.classList.add('hidden');
       UI.completeOverlay.classList.add('hidden');
       UI.gameOverOverlay.classList.add('hidden');
@@ -1484,7 +1645,8 @@
       const slots = SaveManager.loadAll();
       UI.slotsContainer.innerHTML = '';
 
-      slots.forEach((slot, idx) => {
+      for (let idx = 0; idx < VISIBLE_SLOTS; idx++) {
+        const slot = slots[idx];
         const card = document.createElement('div');
         card.className = 'slot-card';
 
@@ -1545,7 +1707,7 @@
         }
 
         UI.slotsContainer.appendChild(card);
-      });
+      }
     },
 
     startIntroCinematic() {
@@ -1565,7 +1727,6 @@
       if (freshSlot) this.slotData = freshSlot;
 
       const unlocked = (this.slotData && this.slotData.unlockedLevel) || 1;
-      this.renderLevelSelector(unlocked);
       this.selectLevelTab(this.selectedLevelNum > unlocked ? 1 : this.selectedLevelNum);
       this.renderCharacterPreviews();
 
@@ -1925,7 +2086,7 @@
       if (this.state === 'INTRO_ANIM' || this.state === 'INTRO') {
         Renderer.drawBackground(ctx, 'living_room', 120, this.time);
 
-        const doorX = 740;
+        const doorX = 760;
         Renderer.drawPixelBox(ctx, doorX - 8, FLOOR_Y - 148, 96, 148, '#5c3a21', '#8b5a2b', '#3b1f0e', 6);
         ctx.fillStyle = '#bae6fd';
         ctx.fillRect(doorX, FLOOR_Y - 140, 80, 140);
@@ -1933,21 +2094,34 @@
         ctx.lineWidth = 2.5;
         ctx.strokeRect(doorX, FLOOR_Y - 140, 80, 140);
 
-        const t = this.state === 'INTRO_ANIM' ? this.introTimer : 3.0;
+        const t = this.state === 'INTRO_ANIM' ? this.introTimer : 3.2;
 
+        // Perchero de pie junto a la puerta (se tambalea en t = 0.85s)
+        const rackX = 685;
+        let wobble = 0;
+        if (t >= 0.85 && t < 2.2) {
+          const wt = t - 0.85;
+          wobble = Math.sin(wt * 22) * 0.09 * Math.exp(-wt * 2.5);
+        }
+        Renderer.drawCoatRack(ctx, rackX, FLOOR_Y, wobble);
+
+        // Dueño caminando rápido hacia la puerta y rozando el perchero
         if (t < 2.2) {
-          const ownerX = 480 + t * 145;
+          const ownerX = 500 + t * 145;
           const walkBob = Math.abs(Math.sin(t * 14)) * 3;
           Renderer.drawOwner(ctx, ownerX, FLOOR_Y, 1, walkBob);
         }
 
-        const capX = 645;
-        let capY = FLOOR_Y - 8;
-        if (t < 0.7) {
-          capY = FLOOR_Y - 94;
-        } else if (t < 1.25) {
-          const fallP = (t - 0.7) / 0.55;
-          capY = (FLOOR_Y - 94) + fallP * fallP * 86;
+        // Gorra colgada en el perchero hasta t = 0.85s y luego cayendo al suelo
+        let capX = rackX - 18;
+        let capY = FLOOR_Y - 118;
+        if (t >= 0.85 && t < 1.45) {
+          const fallP = (t - 0.85) / 0.6;
+          capX = (rackX - 18) - fallP * 28;
+          capY = (FLOOR_Y - 118) + fallP * fallP * 110;
+        } else if (t >= 1.45) {
+          capX = rackX - 46;
+          capY = FLOOR_Y - 8;
         }
         ctx.fillStyle = '#2563eb';
         ctx.beginPath();
@@ -2053,11 +2227,14 @@
 
       if (this.state === 'INTRO_ANIM') {
         this.introTimer += dt;
-        if (this.introTimer >= 1.25 && this.introTimer - dt < 1.25) {
-          SoundFX.beep(260, 0.1, 'sine', 0.1, 180);
-          this.spawnParticles(645, FLOOR_Y - 6, '#38bdf8', 7);
+        if (this.introTimer >= 0.85 && this.introTimer - dt < 0.85) {
+          SoundFX.beep(320, 0.08, 'triangle', 0.09, 210);
         }
-        if (this.introTimer >= 2.8) {
+        if (this.introTimer >= 1.45 && this.introTimer - dt < 1.45) {
+          SoundFX.beep(260, 0.1, 'sine', 0.1, 180);
+          this.spawnParticles(639, FLOOR_Y - 6, '#38bdf8', 7);
+        }
+        if (this.introTimer >= 3.0) {
           this.state = 'INTRO';
           this.dialogueLines = INTRO_STORY_LINES;
           this.dialogueIdx = 0;
