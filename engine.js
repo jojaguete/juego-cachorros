@@ -14,7 +14,7 @@
   const MAX_AVAILABLE_LEVEL = AVAILABLE_LEVEL_IDS.length ? Math.max(...AVAILABLE_LEVEL_IDS) : 1;
 
   /* =====================================================================
-     0. CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO, ENEMIGOS Y PREMIOS)
+     0. CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO, ENEMIGOS, PREMIOS Y TRENES)
   ===================================================================== */
   const SpriteLoader = {
     images: {},
@@ -62,7 +62,22 @@
       fish: 'images/sprites/fish.png',
       yarn: 'images/sprites/yarn.png',
       bone: 'images/sprites/bone.png',
-      steak: 'images/sprites/steak.png'
+      steak: 'images/sprites/steak.png',
+
+      // Estaciones, Trenes y Obstáculos de vía (Niveles 5 y 6)
+      station_atocha: 'images/sprites/station_atocha.png',
+      station_atocha_aisle: 'images/sprites/station_atocha_aisle.png',
+      station_santa_justa: 'images/sprites/station_santa_justa.png',
+      train_ave_pilot: 'images/sprites/train_ave_pilot.png',
+      train_ave_vagon: 'images/sprites/train_ave_vagon.png',
+      train_iryo_pilot: 'images/sprites/train_iryo_pilot.png',
+      train_iryo_vagon: 'images/sprites/train_iryo_vagon.png',
+      train_talgo: 'images/sprites/train_talgo.png',
+      railway_barrier: 'images/sprites/railway_barrier.png',
+      railway_overhead: 'images/sprites/railway_overhead.png',
+      railway_countryside: 'images/sprites/railway_countryside.png',
+      railway_despenaperros: 'images/sprites/railway_despenaperros.png',
+      railway_bridge: 'images/sprites/railway_bridge.png'
     },
 
     init() {
@@ -330,9 +345,133 @@
     hurt() { this.beep(190, 0.22, 'sawtooth', 0.13, 75); },
     dialogue() { this.beep(520, 0.045, 'triangle', 0.07, 600); },
     win() {
-      [523, 659, 784, 1046].forEach((f, i) => {
-        setTimeout(() => this.beep(f, 0.18, 'triangle', 0.12), i * 110);
+    [523, 659, 784, 1046].forEach((f, i) => {
+      setTimeout(() => this.beep(f, 0.18, 'triangle', 0.12), i * 110);
       });
+    },
+    trainHorn() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    // Bocina bitonal clara estilo tren de alta velocidad (Mi4 -> Do#4)
+    this.beep(330, 0.26, 'sawtooth', 0.075, 326);
+    this.beep(659, 0.26, 'triangle', 0.055, 652);
+    setTimeout(() => {
+      this.beep(277, 0.42, 'sawtooth', 0.08, 272);
+      this.beep(554, 0.42, 'triangle', 0.06, 546);
+    }, 240);
+    },
+    trainNoiseBurst(duration, filterFreq, filterType, vol, endFilterFreq = null) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(filterFreq, now);
+    if (endFilterFreq) {
+      filter.frequency.exponentialRampToValueAtTime(endFilterFreq, now + duration);
+    }
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+    noise.stop(now + duration);
+  },
+  trainChug(speedFactor) {
+    if (this.muted || speedFactor <= 0.08) return;
+    // Golpe seco percusivo de rueda sobre junta de raíl ("taca-taca" real, no musical)
+    const vol = 0.095 * speedFactor;
+    this.trainNoiseBurst(0.032, 320, 'bandpass', vol, 140);
+    setTimeout(() => this.trainNoiseBurst(0.032, 380, 'bandpass', vol * 0.85, 160), 82);
+  },
+  catenaryWhoosh(speedFactor) {
+    if (this.muted || speedFactor <= 0.15) return;
+    // Paso rápido de poste/catenaria ("¡fiuuu!")
+    this.trainNoiseBurst(0.14, 950, 'bandpass', 0.045 * speedFactor, 320);
+  },
+    bgmStep: 0,
+    bgmTimer: 0,
+    lastRailStep: -1,
+    lastPoleStep: -1,
+    lastHornZone: -1,
+    updateAudio(dt, state, theme, camX, levelWidth) {
+      if (this.muted) return;
+      if (state !== 'PLAYING') return;
+      this.init();
+      if (!this.ctx || this.ctx.state !== 'running') return;
+
+      const isTrain = theme === 'trains_sevilla';
+
+      // 1. Música melódica de fondo bajita (volumen 0.011)
+      const stepInterval = isTrain ? 0.18 : 0.23;
+      this.bgmTimer += dt;
+      if (this.bgmTimer >= stepInterval) {
+        this.bgmTimer -= stepInterval;
+        const normalNotes = [523, 0, 659, 587, 523, 0, 392, 440, 523, 659, 784, 0, 659, 587, 523, 0];
+        const trainNotes  = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 880, 784, 659, 587];
+        const seq = isTrain ? trainNotes : normalNotes;
+        const freq = seq[this.bgmStep % seq.length];
+        if (freq > 0) {
+          this.beep(freq, stepInterval * 0.78, 'sine', 0.011);
+        }
+        this.bgmStep++;
+      }
+
+      // 2. Sonidos del tren acoplados al desplazamiento real de las vías (trackScroll)
+      if (isTrain) {
+        const santaStart = (levelWidth || 7850) - 960;
+        const santaScreenX = santaStart - camX;
+        let speedFactor = 1;
+        if (camX < 35 || santaScreenX <= 0) {
+          speedFactor = 0; // Parado en Atocha al inicio o detenido ya en Santa Justa
+        } else if (santaScreenX < 960) {
+          speedFactor = Math.max(0, santaScreenX / 960);
+        }
+
+        const trackScroll = camX + (Renderer._trainAutoScroll || 0);
+
+        if (speedFactor > 0.08) {
+          // Un "taca-taca" cada 210px de desplazamiento real del tren sobre la vía
+          const railStep = Math.floor(trackScroll / 210);
+          if (railStep !== this.lastRailStep) {
+            this.lastRailStep = railStep;
+            this.trainChug(speedFactor);
+          }
+
+          // Un "¡fiuuu!" cada vez que pasa un poste de catenaria (cada 520px visuales)
+          const poleStep = Math.floor((trackScroll * 1.35) / 520);
+          if (poleStep !== this.lastPoleStep) {
+            this.lastPoleStep = poleStep;
+            this.catenaryWhoosh(speedFactor);
+          }
+        }
+
+        // Silbato del AVE al arrancar en Atocha, en Despeñaperros y en el Puente
+        let hornZone = -1;
+        if (camX >= 4550) hornZone = 2;
+        else if (camX >= 2550) hornZone = 1;
+        else if (camX >= 35) hornZone = 0;
+
+        if (hornZone !== -1 && hornZone !== this.lastHornZone) {
+          this.lastHornZone = hornZone;
+          this.trainHorn();
+        }
+      }
     }
   };
 
@@ -448,7 +587,7 @@
   };
 
   /* =====================================================================
-     5. RENDERIZADO 16-BIT + SPRITES PNG + PERCHERO DE PIE
+     5. RENDERIZADO 16-BIT + SPRITES PNG + PERCHERO DE PIE + ESTACIONES
   ===================================================================== */
   const Renderer = {
     drawRoundedRect(ctx, x, y, w, h, r) {
@@ -569,7 +708,9 @@
       } else if (theme === 'park') {
         this.drawParkBackground(ctx, camX, time);
       } else if (theme === 'station') {
-        this.drawStationBackground(ctx, camX, time);
+        this.drawAtochaBackground(ctx, camX);
+      } else if (theme === 'trains_sevilla') {
+        this.drawTrainChaseBackground(ctx, camX, time);
       } else {
         this.drawLivingRoomBackground(ctx, camX);
       }
@@ -866,6 +1007,142 @@
       ctx.fillRect(0, FLOOR_Y - 2, VIEW_W, 3);
     },
 
+    drawTrainChaseBackground(ctx, camX, time) {
+      const bgW = 960;
+      const bgH = 540;
+      const levelW = (this.level && this.level.width) ? this.level.width : 7850;
+      const santaJustaWorldX = levelW - bgW; // 6890..7850 (encaja al 100% en pantalla al llegar)
+      const santaScreenX = Math.round(santaJustaWorldX - camX);
+
+      // Frenada progresiva al entrar en Sevilla-Santa Justa (de 1.0 a 0.0 cuando la estación entra en pantalla)
+      const inEndScene = Game.state === 'DIALOGUE' || Game.state === 'COMPLETE';
+      let speedFactor = 1;
+      if (inEndScene || santaScreenX <= 0) {
+        speedFactor = 0;
+      } else if (santaScreenX < VIEW_W) {
+        speedFactor = Math.max(0, santaScreenX / VIEW_W);
+      }
+
+      if (camX < 80 || this._lastTrainCamX === undefined) {
+        this._trainAutoScroll = 0;
+      } else {
+        const dtApprox = 1 / 60;
+        this._trainAutoScroll += 420 * speedFactor * dtApprox;
+      }
+      this._lastTrainCamX = camX;
+      const trackScroll = camX + this._trainAutoScroll;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      // Degradado de cielo idéntico al borde superior de railway_bridge.png para que no se note ningún corte
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 240);
+      skyGrad.addColorStop(0, '#2795ec');
+      skyGrad.addColorStop(1, '#41abf6');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+      // Gris de vías/muro abajo para cubrir los 30px inferiores cuando subimos Atocha
+      ctx.fillStyle = '#3b3f4a';
+      ctx.fillRect(0, 480, VIEW_W, VIEW_H - 480);
+
+      let zoneKey = 'railway_countryside';
+      if (camX < 750) zoneKey = 'station_atocha';
+      else if (camX >= 2550 && camX < 4550) zoneKey = 'railway_despenaperros';
+      else if (camX >= 4550) zoneKey = 'railway_bridge';
+
+      const mainImg = SpriteLoader.get(zoneKey) || SpriteLoader.get('railway_countryside');
+      if (mainImg) {
+        const drawY = zoneKey === 'railway_bridge' ? 232 : (zoneKey === 'station_atocha' ? -30 : 0);
+        const parallaxX = -(trackScroll * 0.85) % bgW;
+        const maxRightX = santaScreenX < VIEW_W ? Math.max(0, santaScreenX) : VIEW_W + bgW;
+        for (let x = parallaxX - bgW; x < maxRightX; x += bgW) {
+          ctx.drawImage(mainImg, Math.round(x), drawY, bgW, bgH);
+        }
+      }
+
+      // Estación de Sevilla-Santa Justa única y completa encajada al borde derecho del nivel
+      const santaJustaImg = SpriteLoader.get('station_santa_justa');
+      if (santaJustaImg && santaScreenX < VIEW_W) {
+        ctx.drawImage(santaJustaImg, santaScreenX, 0, bgW, bgH);
+
+        // Columna metálica de entrada a la estación Santa Justa
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(santaScreenX - 12, 0, 24, VIEW_H);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(santaScreenX - 6, 0, 8, VIEW_H);
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(santaScreenX - 12, 0, 24, VIEW_H);
+      }
+
+      // Postes de catenaria pasando en primer plano antes de entrar en la estación
+      if (santaScreenX > 200) {
+        const poleStep = 520;
+        const pOff = -(trackScroll * 1.35) % poleStep;
+        for (let px = pOff; px < santaScreenX - 30; px += poleStep) {
+          const rx = Math.round(px);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(rx, 45, 9, FLOOR_Y - 15);
+          ctx.fillRect(rx - 18, 92, 44, 5);
+        }
+      }
+
+      ctx.restore();
+    },
+
+    drawAtochaBackground(ctx, camX) {
+      const aisleImg = SpriteLoader.get('station_atocha_aisle');
+      const atochaImg = SpriteLoader.get('station_atocha');
+
+      if (!aisleImg && !atochaImg) {
+        this.drawStationBackground(ctx, camX, 0);
+        return;
+      }
+
+      const bgW = 960;
+      const bgH = 540;
+      const levelW = (this.level && this.level.width) ? this.level.width : 5800;
+      // La escena final de Atocha ocupa los últimos 960px del nivel (encaja exacta en pantalla al llegar)
+      const endSceneWorldX = levelW - bgW;
+      const endSceneScreenX = Math.round(endSceneWorldX - camX);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      // 1. Pasillo continuo fijo 1:1 con el suelo (sin parallax para evitar mareo con los carros)
+      if (aisleImg) {
+        const startTile = Math.floor(camX / bgW) * bgW;
+        for (let worldX = startTile; worldX < endSceneWorldX; worldX += bgW) {
+          const drawX = Math.round(worldX - camX);
+          const remainingW = endSceneWorldX - worldX;
+          if (remainingW >= bgW) {
+            ctx.drawImage(aisleImg, drawX, 0, bgW, bgH);
+          } else if (remainingW > 0) {
+            // Recortamos limpiamente justo donde empieza la columna de Atocha
+            const srcW = Math.round((remainingW / bgW) * aisleImg.naturalWidth);
+            ctx.drawImage(aisleImg, 0, 0, srcW, aisleImg.naturalHeight, drawX, 0, remainingW, bgH);
+          }
+        }
+      }
+
+      // 2. Invernadero final de Madrid-Atocha al final de la fase (ocupa toda la pantalla al llegar)
+      if (atochaImg && endSceneScreenX < VIEW_W) {
+        ctx.drawImage(atochaImg, endSceneScreenX, 0, bgW, bgH);
+
+        // Columna metálica de transición entre el pasillo y el invernadero
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(endSceneScreenX - 12, 0, 24, FLOOR_Y);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(endSceneScreenX - 6, 0, 8, FLOOR_Y);
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(endSceneScreenX - 12, 0, 24, FLOOR_Y);
+      }
+
+      ctx.restore();
+    },
+
     drawStationBackground(ctx, camX, time) {
       const bg = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
       bg.addColorStop(0, '#1e293b');
@@ -1139,15 +1416,60 @@
           this.drawPixelBox(ctx, x + 125, p.y + 6, 95, 34, '#dc2626', '#f87171', '#991b1b', 6);
         } else if (p.type === 'station_sign') {
           this.drawPixelBox(ctx, x, p.y, p.w, p.h, '#0f172a', '#38bdf8', null, 4);
+        }  else if (['train_ave_pilot', 'train_ave_vagon', 'train_iryo_pilot', 'train_iryo_vagon', 'train_talgo'].includes(p.type)) {
+          const tImg = SpriteLoader.get(p.type);
+          if (tImg) {
+            const visualH = p.h + 24;
+            const bottomY = FLOOR_Y + 14;
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            if (p.flipX) {
+              ctx.translate(x + p.w / 2, bottomY);
+              ctx.scale(-1, 1);
+              ctx.drawImage(tImg, -p.w / 2, -visualH, p.w, visualH);
+            } else {
+              ctx.drawImage(tImg, x, bottomY - visualH, p.w, visualH);
+            }
+            ctx.restore();
+          } else {
+            const isIryo = p.type.includes('iryo');
+            this.drawPixelBox(ctx, x, p.y, p.w, p.h, isIryo ? '#dc2626' : '#f8fafc', isIryo ? '#f87171' : '#7e22ce', '#cbd5e1', 8);
+          }
+          } else if (p.type === 'railway_barrier') {
+          const bImg = SpriteLoader.get('railway_barrier');
+          if (bImg) {
+            this.drawPngBottomCentered(ctx, bImg, x + p.w / 2, p.y + p.h + 4, p.h + 16, false);
+          } else {
+            this.drawPixelBox(ctx, x, p.y, p.w, p.h, '#f59e0b', '#fef08a', '#b45309', 4);
+          }
+        } else if (p.type === 'railway_overhead') {
+          // Tirantes verticales desde la parte superior para que parezca colgado de la catenaria aérea
+          ctx.save();
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(x + 14, 0, 5, p.y + 8);
+          ctx.fillRect(x + p.w - 19, 0, 5, p.y + 8);
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(x + 15, 0, 2, p.y + 8);
+          ctx.fillRect(x + p.w - 18, 0, 2, p.y + 8);
+
+          const oImg = SpriteLoader.get('railway_overhead');
+          if (oImg) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(oImg, x, p.y, p.w, p.h);
+          } else {
+            this.drawPixelBox(ctx, x, p.y, p.w, p.h, '#334155', '#94a3b8', '#0f172a', 4);
+          }
+          ctx.restore();
         }
 
         if (p.label) {
-          this.drawPixelBox(ctx, x + p.w / 2 - 72, p.y + p.h - 26, 144, 21, '#2c170d', null, null, 5);
-          ctx.fillStyle = '#ffd23f';
-          ctx.font = 'bold 12px Fredoka, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(p.label, x + p.w / 2, p.y + p.h - 11);
-        }
+        const lblY = p.type === 'railway_overhead' ? (p.y - 26) : (p.y + p.h - 26);
+        this.drawPixelBox(ctx, x + p.w / 2 - 76, lblY, 152, 21, '#2c170d', null, null, 5);
+        ctx.fillStyle = '#ffd23f';
+        ctx.font = 'bold 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.label, x + p.w / 2, lblY + 15);
+      }
         ctx.restore();
       });
     },
@@ -1156,6 +1478,98 @@
       const x = Math.round(goal.x - camX);
       if (x + goal.w < -40 || x > VIEW_W + 40) return;
       const bounce = Math.round(Math.sin(time * 4) * 3);
+
+      if (goal.type === 'santa_justa_escape') {
+        const platY = goal.floorY || 428;
+        const inDialogue = Game.state === 'DIALOGUE';
+        const isComplete = Game.state === 'COMPLETE';
+        const step = inDialogue ? Game.dialogueIdx : (isComplete ? 4 : -1);
+
+        if (step !== goal.lastStep) {
+          goal.lastStep = step;
+          goal.stepStartTime = time;
+        }
+        const stepElapsed = goal.stepStartTime ? Math.max(0, time - goal.stepStartTime) : 0;
+
+        // El dueño cruza el andén de Santa Justa y sale por las puertas hacia Sevilla en el bocadillo 3/4
+        if (step <= 1) {
+          const walkBob = step === 1 ? Math.abs(Math.sin(time * 10)) * 2.5 : 0;
+          const ownerX = x + 150 + (step === 1 ? Math.min(45, stepElapsed * 35) : 0);
+          this.drawOwner(ctx, ownerX, platY, 1, walkBob);
+        } else if (step === 2 && stepElapsed < 1.1) {
+          const walkP = stepElapsed / 1.1;
+          const ownerX = x + 195 + walkP * 145;
+          const walkBob = Math.abs(Math.sin(time * 16)) * 3.5;
+          this.drawOwner(ctx, ownerX, platY, 1, walkBob);
+        }
+
+        // Cartel superior de destino
+        this.drawPixelBox(ctx, x - 20, goal.y - 46 + bounce, 196, 24, '#d97706', '#fde047', '#92400e', 6);
+        ctx.fillStyle = OUTLINE;
+        ctx.font = 'bold 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🏛️ SEVILLA-SANTA JUSTA', x + 78, goal.y - 30 + bounce);
+        return;
+      }
+
+      if (goal.type === 'atocha_departure') {
+        const inDialogue = Game.state === 'DIALOGUE';
+        const isComplete = Game.state === 'COMPLETE';
+        const step = inDialogue ? Game.dialogueIdx : (isComplete ? 4 : -1);
+
+        if (step !== goal.lastStep) {
+          // Guardamos la posición exacta donde estaba el tren antes de cambiar de bocadillo (evita saltos/reinicios)
+          if (goal.lastStep === 2 && goal.stepStartTime) {
+            goal.step2EndOffset = (time - goal.stepStartTime) * 45;
+          }
+          goal.lastStep = step;
+          goal.stepStartTime = time;
+        }
+        const stepElapsed = goal.stepStartTime ? Math.max(0, time - goal.stepStartTime) : 0;
+
+        let trainOffset = 0;
+        if (step === 2) {
+          trainOffset = stepElapsed * 45;
+        } else if (step === 3) {
+          const baseOffset = goal.step2EndOffset || 0;
+          trainOffset = baseOffset + Math.pow(stepElapsed, 1.8) * 320;
+        } else if (step >= 4) {
+          trainOffset = 1400;
+        }
+
+        // Tren AVE más grande (144px) y desplazado a la derecha para no tapar a Milo y Toby
+        const trainX = x + 135 + trainOffset;
+        const trainBottomY = FLOOR_Y + 52;
+
+        const pilotImg = SpriteLoader.get('train_ave_pilot');
+        const vagonImg = SpriteLoader.get('train_ave_vagon');
+        if (pilotImg) {
+          this.drawPngBottomCentered(ctx, pilotImg, trainX + 275, trainBottomY, 144, true);
+          if (vagonImg) {
+            this.drawPngBottomCentered(ctx, vagonImg, trainX + 70, trainBottomY, 144, false);
+          }
+        } else {
+          this.drawPixelBox(ctx, trainX, trainBottomY - 126, 350, 126, '#f8fafc', '#7e22ce', '#cbd5e1', 10);
+        }
+
+        // Dueño caminando hacia la puerta del tren (más a la derecha) en el bocadillo 1/4
+        if (step === -1) {
+          this.drawOwner(ctx, x + 95, FLOOR_Y, 1, 0);
+        } else if (step === 0 && stepElapsed < 0.9) {
+          const walkP = stepElapsed / 0.9;
+          const ownerX = x + 95 + walkP * 85;
+          const walkBob = Math.abs(Math.sin(time * 15)) * 3;
+          this.drawOwner(ctx, ownerX, FLOOR_Y, 1, walkBob);
+        }
+
+        // Cartel superior de destino
+        this.drawPixelBox(ctx, x - 24, goal.y - 54 + bounce, 184, 24, '#7e22ce', '#c084fc', '#581c87', 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🚄 FASE 6: RUMBO A SEVILLA', x + 68, goal.y - 38 + bounce);
+        return;
+      }
 
       if (goal.type === 'train_reunion') {
         this.drawPixelBox(ctx, x + 24, goal.y - 20, 170, goal.h + 20, '#1d4ed8', '#60a5fa', '#1e3a8a', 12);
@@ -1312,7 +1726,6 @@
         return;
       }
 
-      // Respaldo si falta algún PNG
       ctx.save();
       ctx.fillStyle = item.kind === 'yarn' ? '#ec4899' : (item.kind === 'steak' ? '#ef4444' : '#ffd23f');
       ctx.beginPath();
@@ -1607,8 +2020,22 @@
         UI.levelsModalGrid.appendChild(tile);
       });
 
+      // Tarjeta automática para la siguiente fase aún no publicada
+      const nextUpcomingId = MAX_AVAILABLE_LEVEL + 1;
+      const comingTile = document.createElement('button');
+      comingTile.className = 'level-tile';
+      comingTile.disabled = true;
+      comingTile.innerHTML = `
+        <div class="level-tile-top">
+          <span>🔒 Nivel ${nextUpcomingId}: Próximamente</span>
+        </div>
+        <div class="level-tile-desc">Nuevo capítulo en desarrollo</div>
+        <div class="level-tile-status" style="color:#fbbf24;">🚧 Próximamente</div>
+      `;
+      UI.levelsModalGrid.appendChild(comingTile);
+
       UI.levelsModalOverlay.classList.remove('hidden');
-    },
+      },
 
     closeLevelsModal() {
       UI.levelsModalOverlay.classList.add('hidden');
@@ -1653,7 +2080,7 @@
         const unlockedLvl = slot ? slot.unlockedLevel : 1;
         const playableLvl = Math.min(MAX_AVAILABLE_LEVEL, unlockedLvl);
         const statusText = unlockedLvl > MAX_AVAILABLE_LEVEL
-          ? `<strong>🏆 ¡Campaña Completada!</strong> (5/5 fases)`
+          ? `<strong>🏆 ¡Campaña Completada!</strong> (${MAX_AVAILABLE_LEVEL}/${MAX_AVAILABLE_LEVEL} fases)`
           : `<strong>Fase desbloqueada: Nivel ${playableLvl}</strong>`;
 
         const infoHtml = slot
@@ -1752,6 +2179,11 @@
       this.particles = [];
       this.popups = [];
       this.camX = 0;
+      SoundFX.bgmStep = 0;
+      SoundFX.bgmTimer = 0;
+      SoundFX.lastRailStep = -1;
+      SoundFX.lastPoleStep = -1;
+      SoundFX.lastHornZone = -1;
 
       this.player = {
         x: 70,
@@ -1890,9 +2322,21 @@
 
       for (const plat of this.level.platforms) {
         if (!plat.solid) continue;
-        if (this.rectsOverlap(p, plat)) {
-          if (p.vx > 0) p.x = plat.x - p.w;
-          else if (p.vx < 0) p.x = plat.x + plat.w;
+
+        let effPlat = plat;
+        if (plat.type === 'train_ave_pilot' || plat.type === 'train_iryo_pilot') {
+          const noseTrim = 62;
+          effPlat = plat.flipX
+            ? { x: plat.x + noseTrim, y: plat.y, w: plat.w - noseTrim, h: plat.h }
+            : { x: plat.x, y: plat.y, w: plat.w - noseTrim, h: plat.h };
+        } else if (plat.type === 'railway_overhead') {
+          // Caja física invisible desde el techo (y = 0) hasta la base de la viga para que los cables bloqueen el paso arriba
+          effPlat = { x: plat.x + 12, y: 0, w: plat.w - 24, h: plat.y + plat.h };
+        }
+
+        if (this.rectsOverlap(p, effPlat)) {
+          if (p.vx > 0) p.x = effPlat.x - p.w;
+          else if (p.vx < 0) p.x = effPlat.x + effPlat.w;
           p.vx = 0;
         }
       }
@@ -1908,14 +2352,25 @@
             p.vy = 0;
             p.onGround = true;
           }
-        } else if (plat.solid) {
-          if (this.rectsOverlap(p, plat)) {
-            if (p.vy >= 0) {
-              p.y = plat.y - p.h;
+          } else if (plat.solid) {
+          // Recortamos 62px en el extremo inclinado de las cabinas (pilot) para no pisar el aire
+          let effPlat = plat;
+          if (plat.type === 'train_ave_pilot' || plat.type === 'train_iryo_pilot') {
+            const noseTrim = 62;
+            effPlat = plat.flipX
+              ? { x: plat.x + noseTrim, y: plat.y, w: plat.w - noseTrim, h: plat.h }
+              : { x: plat.x, y: plat.y, w: plat.w - noseTrim, h: plat.h };
+          } else if (plat.type === 'railway_overhead') {
+            effPlat = { x: plat.x + 12, y: 0, w: plat.w - 24, h: plat.y + plat.h };
+          }
+
+          if (this.rectsOverlap(p, effPlat)) {
+            if (p.vy >= 0 && plat.type !== 'railway_overhead') {
+              p.y = effPlat.y - p.h;
               p.vy = 0;
               p.onGround = true;
             } else if (p.vy < 0) {
-              p.y = plat.y + plat.h;
+              p.y = effPlat.y + effPlat.h;
               p.vy = 0;
             }
           }
@@ -1973,6 +2428,30 @@
         }
       }
 
+      // Guardar última posición segura sobre un techo de tren
+      if (this.level.hasTrackPit && p.onGround && p.y < FLOOR_Y - 20) {
+        this.lastSafePos = { x: p.x, y: p.y };
+      }
+
+      // Caída a las vías entre trenes en Nivel 6
+      if (this.level.hasTrackPit && p.y + p.h >= FLOOR_Y + 24) {
+        p.hearts--;
+        p.invulnTimer = 1.5;
+        SoundFX.hurt();
+        this.spawnParticles(p.x + p.w / 2, FLOOR_Y, '#ef4444', 12);
+        this.updateHUD();
+        if (p.hearts <= 0) {
+          this.triggerGameOver();
+          return;
+        }
+        const safe = this.lastSafePos || { x: 120, y: 290 };
+        p.x = safe.x;
+        p.y = safe.y - 10;
+        p.vx = 0;
+        p.vy = 0;
+        return;
+      }
+
       if (this.rectsOverlap(p, this.level.goal)) {
         this.triggerDialogue();
         return;
@@ -1988,13 +2467,16 @@
       UI.touchControls.classList.add('hidden');
       this.player.crouching = false;
       this.player.h = 44;
-      this.player.y = FLOOR_Y - 44;
+      const endFloorY = (this.level.goal && this.level.goal.floorY) || FLOOR_Y;
+      this.player.y = endFloorY - 44;
       this.player.x = this.level.goal.x - 42;
       this.player.facing = 1;
       this.player.vx = 0;
       this.player.vy = 0;
 
-      this.camX = Math.max(0, Math.min(this.level.width - VIEW_W, this.level.goal.x - VIEW_W * 0.45));
+      this.camX = this.level.goal.type === 'santa_justa_escape'
+      ? (this.level.width - VIEW_W)
+      : Math.max(0, Math.min(this.level.width - VIEW_W, this.level.goal.x - VIEW_W * 0.45));
 
       this.dialogueLines = this.levelDef.getDialogue(this.charId);
       this.dialogueIdx = 0;
@@ -2049,9 +2531,9 @@
         UI.btnNextLevel.classList.remove('hidden');
         UI.completeNextHint.innerHTML = `¡Has desbloqueado <strong>${LEVELS[nextId].shortName}</strong>!`;
       } else {
-        UI.btnNextLevel.classList.add('hidden');
-        UI.completeNextHint.innerHTML = '🎊 <strong>¡Enhorabuena!</strong> Milo y Toby han recuperado la gorra y vuelto a casa con su dueño. Puedes repetir cualquier fase para batir tu récord de puntos.';
-      }
+      UI.btnNextLevel.classList.add('hidden');
+      UI.completeNextHint.innerHTML = `🎊 <strong>¡Enhorabuena!</strong> Has superado todas las fases publicadas hasta ahora. La aventura continuará muy pronto en el <strong>Nivel ${nextId}</strong>.`;
+    }
 
       UI.completeOverlay.classList.remove('hidden');
     },
@@ -2096,7 +2578,6 @@
 
         const t = this.state === 'INTRO_ANIM' ? this.introTimer : 3.2;
 
-        // Perchero de pie junto a la puerta (se tambalea en t = 0.85s)
         const rackX = 685;
         let wobble = 0;
         if (t >= 0.85 && t < 2.2) {
@@ -2105,14 +2586,12 @@
         }
         Renderer.drawCoatRack(ctx, rackX, FLOOR_Y, wobble);
 
-        // Dueño caminando rápido hacia la puerta y rozando el perchero
         if (t < 2.2) {
           const ownerX = 500 + t * 145;
           const walkBob = Math.abs(Math.sin(t * 14)) * 3;
           Renderer.drawOwner(ctx, ownerX, FLOOR_Y, 1, walkBob);
         }
 
-        // Gorra colgada en el perchero hasta t = 0.85s y luego cayendo al suelo
         let capX = rackX - 18;
         let capY = FLOOR_Y - 118;
         if (t >= 0.85 && t < 1.45) {
@@ -2155,14 +2634,20 @@
       Renderer.drawGoal(ctx, this.level.goal, this.camX, this.time);
 
       const siblingId = this.charId === 'cat' ? 'dog' : 'cat';
+      const isStationDeparture = this.level.goal.type === 'atocha_departure' || this.level.goal.type === 'santa_justa_escape';
+      const siblingFacing = isStationDeparture ? 1 : -1;
+      const siblingFloorY = this.level.goal.floorY || FLOOR_Y;
+      const siblingX = isStationDeparture
+        ? this.level.goal.x - 12 - this.camX
+        : this.level.goal.x + 28 - this.camX;
       Renderer.drawPuppy(
         ctx,
         siblingId,
-        this.level.goal.x + 28 - this.camX,
-        FLOOR_Y - 44,
+        siblingX,
+        siblingFloorY - 44,
         40,
         44,
-        -1,
+        siblingFacing,
         false,
         0,
         true,
@@ -2243,6 +2728,13 @@
         }
       } else if (this.state === 'PLAYING') {
         this.updatePlaying(dt);
+        SoundFX.updateAudio(
+          dt,
+          this.state,
+          this.level ? this.level.theme : '',
+          this.camX,
+          this.level ? this.level.width : 0
+        );
       }
 
       this.updateEffects(dt);

@@ -6,7 +6,7 @@ window.GAME_LEVELS[5] = {
   id: 5,
   icon: '🚂',
   shortName: 'Nivel 5: La Estación',
-  name: 'Nivel 5: El Andén y el Gran Reencuentro',
+  name: 'Nivel 5: El Andén de Madrid-Atocha',
 
   build(charId, makeItemFn, FLOOR_Y) {
     const levelWidth = 5800;
@@ -99,7 +99,7 @@ window.GAME_LEVELS[5] = {
       platforms,
       collectibles,
       enemies,
-      goal: { x: 5300, y: FLOOR_Y - 140, w: 125, h: 140, type: 'train_reunion' }
+      goal: { x: 5300, y: FLOOR_Y - 140, w: 125, h: 140, type: 'atocha_departure' }
     };
   },
 
@@ -109,10 +109,10 @@ window.GAME_LEVELS[5] = {
     const partnerChar = playedCharId === 'cat' ? 'dog' : 'cat';
 
     return [
-      { speaker: partnerName, char: partnerChar, text: `¡Mira allí junto al tren, ${heroName}! ¡Nuestro dueño se ha dado la vuelta y nos ha visto!` },
-      { speaker: 'Dueño', char: 'owner', text: '¡Milo! ¡Toby! ¿Cómo habéis llegado hasta aquí? ¡Y me habéis traído mi gorra favorita!' },
-      { speaker: 'Milo', char: 'cat', text: '¡Miau! Cruzamos el salón, el jardín, toda la ciudad y el parque siguiendo tu rastro.' },
-      { speaker: 'Toby', char: 'dog', text: '¡Guau, guau! ¡Somos el mejor equipo de hermanos del mundo! Ahora volvamos todos juntos a casa.' }
+      { speaker: partnerName, char: partnerChar, text: `¡Corre, ${heroName}! ¡Estamos en Madrid-Puerta de Atocha, pero nuestro dueño acaba de subir al tren!` },
+      { speaker: 'Dueño', char: 'owner', text: '¡Con el tiempo justo para coger el AVE rumbo a Sevilla-Santa Justa! ¡Qué viaje me espera!' },
+      { speaker: 'Milo', char: 'cat', text: '¡Miau! No nos ha visto y el tren ya está arrancando. ¡Se va hacia Sevilla con todas sus maletas!' },
+      { speaker: 'Toby', char: 'dog', text: '¡Guau! ¡No podemos dejarlo ir solo! Saltemos por los techos de los trenes hasta alcanzarlo en Sevilla.' }
     ];
   }
 };
