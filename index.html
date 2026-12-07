@@ -23,6 +23,11 @@
     <!-- AVISO DE PANTALLA COMPLETA (iPhone / Safari) -->
     <div id="fsToast" class="hidden"></div>
 
+    <!-- BOTÓN COLOCAR ESTRELLA DE ORIENTE (CLÍMAX EVENTO NAVIDAD) -->
+    <div id="xmasPlaceStarWrap" class="hidden">
+      <button class="btn btn-primary xmas-star-btn" id="btnPlaceStar">⭐ Colocar Estrella de Oriente</button>
+    </div>
+
     <!-- PANTALLA DE CARGA INICIAL / TRANSICIÓN ENTRE FASES -->
     <div id="loadingOverlay" class="overlay">
       <div class="card loading-card">
@@ -66,7 +71,7 @@
       </div>
     </div>
 
-    <!-- MENÚ PRINCIPAL (2 RANURAS DE GUARDADO) -->
+    <!-- MENÚ PRINCIPAL (2 RANURAS DE CAMPAÑA + 3ª AUTOMÁTICA PARA EVENTOS) -->
     <div id="menuOverlay" class="overlay hidden">
       <div class="card menu-card">
         <button class="corner-fs-btn btn-fullscreen-trigger" title="Pantalla completa">⛶ Pantalla completa</button>
@@ -201,12 +206,25 @@
     </div>
   </div>
 
+  <!-- 1. Niveles de la Campaña Principal -->
   <script src="levels/level-01.js"></script>
   <script src="levels/level-02.js"></script>
   <script src="levels/level-03.js"></script>
   <script src="levels/level-04.js"></script>
   <script src="levels/level-05.js"></script>
   <script src="levels/level-06.js"></script>
-  <script src="engine.js"></script>
+
+  <!-- 2. Motor Modular -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/renderer.js"></script>
+
+  <!-- 3. Eventos Especiales (después de renderer.js para registrar sus PNGs) -->
+  <script src="events/christmas-2026.js"></script>
+
+  <!-- 4. Arranque del Motor -->
+  <script src="js/engine.js"></script>
 </body>
 </html>
