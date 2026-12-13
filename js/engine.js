@@ -69,6 +69,8 @@
     level: null,
     player: null,
     bossState: null,
+    puzzleState: null,
+    activeZipline: null,
     xmasProjectiles: [],
     xmasFinaleTimer: 0,
     xmasFinalePhase: 'place', // 'place' -> 'zoom' -> 'card'
@@ -272,7 +274,6 @@
     openLevelsModal() {
       UI.levelsModalGrid.innerHTML = '';
 
-      // Modo Evento Especial (4 fases navideñas con desbloqueo por fecha/hora y progreso)
       if (this.activeEventId && EVENTS[this.activeEventId]) {
         const evDef = EVENTS[this.activeEventId];
         const evSlot = SaveManager.getSlot(2) || {};
@@ -323,7 +324,6 @@
         return;
       }
 
-      // Modo Campaña Principal
       const unlocked = (this.slotData && this.slotData.unlockedLevel) || 1;
       const availableIds = window.GameConfig.getAvailableLevelIds();
       const maxAvailable = window.GameConfig.getMaxAvailableLevel();
@@ -530,7 +530,6 @@
           this.slotData = eventSlot;
           this.activeEventId = evKey;
 
-          // Determinamos la fase más alta jugable (desbloqueada por progreso Y por fecha)
           const savedStage = (evRecord && evRecord.unlockedStage) || 1;
           let playableStage = 1;
           for (let s = 1; s <= Math.min(evDef.totalStages, savedStage); s++) {
@@ -613,7 +612,21 @@
       this.popups = [];
       this.lastSafePos = null;
       this.xmasProjectiles = [];
+      this.activeZipline = null;
       SoundFX.resetLevelCounters();
+
+      if (this.level.puzzle) {
+        this.puzzleState = {
+          step: 0,
+          timer: 0,
+          active: false,
+          solved: false,
+          cooldown: 0,
+          penaltySpawned: false
+        };
+      } else {
+        this.puzzleState = null;
+      }
 
       if (this.level.boss) {
         this.bossState = {
@@ -724,6 +737,86 @@
       return true;
     },
 
+    triggerPuzzleReset(x, y, reasonText) {
+      const pz = this.level.puzzle;
+      const st = this.puzzleState;
+      st.step = 0;
+      st.active = false;
+      st.timer = 0;
+      st.cooldown = 1.0;
+      pz.switches.forEach((s) => { s.active = false; });
+
+      if (!st.penaltySpawned && Array.isArray(pz.penaltySpawns)) {
+        st.penaltySpawned = true;
+        pz.penaltySpawns.forEach((sp) => {
+          this.level.enemies.push(Object.assign({}, sp, { alive: true }));
+        });
+      }
+
+      SoundFX.hurt();
+      this.spawnParticles(x, y, '#ef4444', 14);
+      this.spawnPopup(x, y - 16, reasonText, '#ef4444');
+    },
+
+    updatePuzzle(dt) {
+      const pz = this.level.puzzle;
+      const st = this.puzzleState;
+      if (!pz || !st || st.solved) return;
+
+      if (st.cooldown > 0) st.cooldown = Math.max(0, st.cooldown - dt);
+
+      if (st.active) {
+        st.timer -= dt;
+        if (st.timer <= 0) {
+          const gate = this.level.platforms.find((pl) => pl.puzzleGate);
+          const gx = gate ? gate.x : (this.player.x + 40);
+          const gy = gate ? (gate.y + 40) : this.player.y;
+          this.triggerPuzzleReset(gx, gy, '⏰ ¡TIEMPO AGOTADO!');
+          return;
+        }
+      }
+
+      if (st.cooldown > 0) return;
+
+      const p = this.player;
+      for (const sw of pz.switches) {
+        if (sw.active) continue;
+        if (this.rectsOverlap(p, sw)) {
+          const expectedColor = pz.sequence[st.step];
+          if (sw.color === expectedColor) {
+            sw.active = true;
+            if (st.step === 0) {
+              st.active = true;
+              st.timer = pz.timeLimit || 15;
+            }
+            st.step++;
+            SoundFX.collect();
+            this.spawnParticles(sw.x + sw.w / 2, sw.y, '#38bdf8', 12);
+
+            if (st.step >= pz.sequence.length) {
+              st.solved = true;
+              st.active = false;
+              const gate = this.level.platforms.find((pl) => pl.puzzleGate);
+              if (gate) {
+                gate.solid = false;
+                gate.open = true;
+                this.spawnParticles(gate.x + gate.w / 2, gate.y + gate.h / 2, '#ffd23f', 24);
+              }
+              this.score += 500;
+              this.updateHUD();
+              SoundFX.win();
+              this.spawnPopup(sw.x + sw.w / 2, sw.y - 18, '🔓 ¡VERJA ABIERTA! +500', '#4ade80');
+            } else {
+              this.spawnPopup(sw.x + sw.w / 2, sw.y - 16, `¡Azulejo ${st.step}/${pz.sequence.length}!`, '#4ade80');
+            }
+          } else {
+            this.triggerPuzzleReset(sw.x + sw.w / 2, sw.y, '❌ ¡ORDEN INCORRECTO!');
+          }
+          break;
+        }
+      }
+    },
+
     updateBossAndProjectiles(dt) {
       const b = this.bossState;
       const bossCfg = this.level.boss;
@@ -768,7 +861,6 @@
         }
 
         if (pr.returned) {
-          // Regalo dorado devuelto volando directo hacia el villano
           const dx = b.x - pr.x;
           const dy = (b.y - 40) - pr.y;
           const dist = Math.hypot(dx, dy) || 1;
@@ -798,7 +890,6 @@
         if (pr.x < 24) { pr.x = 24; pr.vx = Math.abs(pr.vx); }
         if (pr.x > levelW - 24) { pr.x = levelW - 24; pr.vx = -Math.abs(pr.vx); }
 
-        // Rebote sobre plataformas para rodar estilo Donkey Kong
         for (const plat of this.level.platforms) {
           if (pr.vy > 0 &&
               pr.x >= plat.x && pr.x <= plat.x + plat.w &&
@@ -811,7 +902,6 @@
           }
         }
 
-        // Colisión con Milo o Toby
         const p = this.player;
         const pBox = { x: p.x, y: p.y, w: p.w, h: p.h };
         const prBox = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
@@ -819,7 +909,6 @@
         if (this.rectsOverlap(pBox, prBox)) {
           const prevBottom = p.y + p.h - p.vy * dt;
           if (pr.kind === 'counter_gift' && p.vy > 0 && prevBottom <= pr.y + 8) {
-            // El jugador salta encima del regalo dorado y lo devuelve contra el villano
             pr.returned = true;
             p.vy = -440;
             this.score += 250;
@@ -856,6 +945,54 @@
       const levelH = this.level.height || VIEW_H;
 
       if (p.invulnTimer > 0) p.invulnTimer -= dt;
+
+      // Desplazamiento en tirolina de farolillos (Acto 2 de Sevilla)
+      if (this.activeZipline) {
+        const zl = this.activeZipline.zl;
+        const dx = zl.endX - zl.startX;
+        const dy = zl.endY - zl.startY;
+        const totalDist = Math.hypot(dx, dy) || 1;
+        this.activeZipline.progress += ((zl.speed || 580) * dt) / totalDist;
+        const t = Math.min(1, this.activeZipline.progress);
+
+        p.x = zl.startX + dx * t - p.w / 2;
+        p.y = zl.startY + dy * t + 6;
+        p.vx = 0;
+        p.vy = 0;
+        p.facing = 1;
+        p.onGround = false;
+
+        if (Math.random() < 0.4) {
+          this.spawnParticles(p.x + p.w / 2, p.y, '#facc15', 2);
+        }
+
+        for (const item of this.level.collectibles) {
+          if (item.collected) continue;
+          const idx = (p.x + p.w / 2) - item.x;
+          const idy = (p.y + p.h / 2) - item.y;
+          if (idx * idx + idy * idy < (item.r + 28) * (item.r + 28)) {
+            item.collected = true;
+            this.score += item.points;
+            this.itemsCollected++;
+            SoundFX.collect();
+            this.spawnParticles(item.x, item.y, '#ffd23f', 9);
+            this.spawnPopup(item.x, item.y - 10, `+${item.points}`);
+            this.updateHUD();
+          }
+        }
+
+        if (t >= 1) {
+          this.activeZipline = null;
+          p.vx = 180;
+          p.vy = -120;
+        }
+
+        const targetCamX = Math.max(0, Math.min(levelW - VIEW_W, p.x - VIEW_W * 0.36));
+        const targetCamY = Math.min(0, p.y - VIEW_H * 0.45);
+        this.camX += (targetCamX - this.camX) * Math.min(1, dt * 8);
+        this.camY += (targetCamY - this.camY) * Math.min(1, dt * 8);
+        return;
+      }
 
       const wantCrouch = Input.isHeld('down') && p.onGround;
       if (wantCrouch && !p.crouching) {
@@ -965,14 +1102,48 @@
           if (this.rectsOverlap(p, effPlat)) {
             if (p.vy >= 0 && plat.type !== 'railway_overhead') {
               p.y = effPlat.y - p.h;
-              p.vy = 0;
-              p.onGround = true;
+              if (plat.bounceVel) {
+                p.vy = plat.bounceVel;
+                p.onGround = false;
+                plat.bounceAnim = 0.25;
+                SoundFX.jump();
+                this.spawnParticles(p.x + p.w / 2, effPlat.y, '#38bdf8', 14);
+                this.spawnPopup(p.x + p.w / 2, effPlat.y - 14, '¡IMPULSO!', '#38bdf8');
+              } else {
+                p.vy = 0;
+                p.onGround = true;
+              }
             } else if (p.vy < 0) {
               p.y = effPlat.y + effPlat.h;
               p.vy = 0;
             }
           }
         }
+      }
+
+      // Enganche a tirolinas de farolillos si el nivel tiene
+      if (this.level.ziplines) {
+        const pcx = p.x + p.w / 2;
+        const pcy = p.y + p.h / 2;
+        for (const zl of this.level.ziplines) {
+          if (Math.hypot(pcx - zl.startX, pcy - zl.startY) < 54 && p.x < zl.endX - 60) {
+            if (p.crouching) {
+              p.crouching = false;
+              p.h = 44;
+              p.w = 40;
+            }
+            this.activeZipline = { zl, progress: 0 };
+            SoundFX.jump();
+            this.spawnParticles(zl.startX, zl.startY, '#facc15', 14);
+            this.spawnPopup(zl.startX, zl.startY - 26, '🏮 ¡TIROLINA!', '#ffd23f');
+            return;
+          }
+        }
+      }
+
+      // Actualizar puzle de azulejos si el nivel tiene
+      if (this.puzzleState) {
+        this.updatePuzzle(dt);
       }
 
       for (const item of this.level.collectibles) {
@@ -1051,10 +1222,13 @@
           this.triggerGameOver();
           return;
         }
-        const safe = this.lastSafePos || {
-          x: (this.level.spawn && this.level.spawn.x) || 120,
-          y: (this.level.spawn && this.level.spawn.y) || 290
-        };
+        const isGiraldaZone = this.level.giraldaRespawn && p.x >= 3100 && p.x <= 4500;
+        const safe = isGiraldaZone
+          ? this.level.giraldaRespawn
+          : (this.lastSafePos || {
+              x: (this.level.spawn && this.level.spawn.x) || 120,
+              y: (this.level.spawn && this.level.spawn.y) || 290
+            });
         p.x = safe.x;
         p.y = safe.y - 10;
         p.vx = 0;
@@ -1072,6 +1246,11 @@
       if (isVertical) {
         const targetCamX = Math.max(0, Math.min(levelW - VIEW_W, p.x - VIEW_W * 0.5));
         const targetCamY = Math.max(0, Math.min(levelH - VIEW_H, p.y - VIEW_H * 0.55));
+        this.camX += (targetCamX - this.camX) * Math.min(1, dt * 8);
+        this.camY += (targetCamY - this.camY) * Math.min(1, dt * 7);
+      } else if (this.level.theme === 'seville_center') {
+        const targetCamX = Math.max(0, Math.min(levelW - VIEW_W, p.x - VIEW_W * 0.36));
+        const targetCamY = p.y < 230 ? Math.min(0, p.y - 230) : 0;
         this.camX += (targetCamX - this.camX) * Math.min(1, dt * 8);
         this.camY += (targetCamY - this.camY) * Math.min(1, dt * 7);
       } else {
@@ -1096,6 +1275,7 @@
         const endFloorY = (this.level.goal && this.level.goal.floorY) || FLOOR_Y;
         this.player.y = endFloorY - 44;
         this.player.x = this.level.goal.x - 42;
+        this.camY = 0;
         this.camX = this.level.goal.type === 'santa_justa_escape'
           ? (this.level.width - VIEW_W)
           : Math.max(0, Math.min(this.level.width - VIEW_W, this.level.goal.x - VIEW_W * 0.45));
@@ -1134,7 +1314,6 @@
           });
           this.openCharSelect();
         } else if (this.activeEventId && this.selectedEventStage === 4) {
-          // Tras derrotar al Grinch en la Fase 4, mostramos el botón de colocar la Estrella de Oriente
           UI.dialogueBox.classList.add('hidden');
           this.state = 'XMAS_FINALE';
           this.xmasFinalePhase = 'place';
@@ -1256,13 +1435,11 @@
     },
 
     drawXmasFinaleScene() {
-      // Fondo estrellado festivo
       Renderer.drawChristmasClimbBackground(ctx, 0, this.time, this.level);
 
       const treeImg = SpriteLoader.get('xmas_tree_full');
       const starImg = SpriteLoader.get('star_east');
 
-      // Efecto Zoom-Out suave desde 2.4x hasta 1.0x revelando el árbol completo
       const zoomP = this.xmasFinalePhase === 'place'
         ? 0
         : Math.min(1, this.xmasFinaleTimer / 3.2);
@@ -1279,21 +1456,18 @@
         Renderer.drawPixelBox(ctx, -110, -180, 220, 390, '#15803d', '#4ade80', '#14532d', 14);
       }
 
-      // La Estrella de Oriente posada en la cima del árbol
       if (starImg) {
         const starGlow = 56 + Math.sin(this.time * 6) * 4;
         Renderer.drawPngBottomCentered(ctx, starImg, 0, -195, starGlow, false);
       }
       ctx.restore();
 
-      // Milo y Toby celebrando abajo junto a los regalos cuando termina el zoom-out
       if (zoomP > 0.65) {
         const hop = Math.abs(Math.sin(this.time * 7)) * 10;
         Renderer.drawPuppy(ctx, 'cat', 250, 442 - hop, 44, 48, 1, false, 0, true, false);
         Renderer.drawPuppy(ctx, 'dog', 666, 442 - hop, 44, 48, -1, false, 0, true, false);
       }
 
-      // Pancarta festiva dorada sobre el lienzo antes de mostrar las estadísticas
       if (zoomP >= 0.85) {
         Renderer.drawPixelBox(ctx, 165, 22, 630, 56, '#991b1b', '#facc15', '#450a0a', 12);
         ctx.fillStyle = '#ffd23f';
@@ -1313,17 +1487,14 @@
     drawScene() {
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
-      // Cinemática de Zoom-Out final navideño
       if (this.state === 'XMAS_FINALE') {
         this.drawXmasFinaleScene();
         return;
       }
 
-      // Cinemática introductoria del Evento de Navidad
       if (this.state === 'XMAS_INTRO_ANIM' || this.state === 'XMAS_INTRO') {
         Renderer.drawBackground(ctx, 'living_room', 120, this.time);
 
-        // Guirnalda navideña en el salón
         for (let gx = 40; gx < VIEW_W; gx += 48) {
           ctx.fillStyle = (gx / 48) % 2 === 0 ? '#ef4444' : '#22c55e';
           ctx.beginPath();
@@ -1331,7 +1502,6 @@
           ctx.fill();
         }
 
-        // Mesita con la Estrella de Oriente antes de ser robada
         Renderer.drawPixelBox(ctx, 640, FLOOR_Y - 58, 90, 58, '#78350f', '#b45309', '#451a03', 6);
         const t = this.state === 'XMAS_INTRO_ANIM' ? this.introTimer : 3.2;
         const starImg = SpriteLoader.get('star_east');
@@ -1340,7 +1510,6 @@
           Renderer.drawPngBottomCentered(ctx, starImg, 685, FLOOR_Y - 62, 42, false);
         }
 
-        // El villano verde entra por la derecha, coge la estrella y salta fuera
         if (t < 2.6) {
           const gx = t < 1.3 ? (890 - t * 155) : (688 + (t - 1.3) * 210);
           const gy = t < 1.3 ? FLOOR_Y : (FLOOR_Y - Math.sin(((t - 1.3) / 1.3) * Math.PI) * 110);
@@ -1420,10 +1589,14 @@
       }
 
       Renderer.drawBackground(ctx, this.level.theme, this.camX, this.time, this.level, this.camY);
+
+      if (Renderer.drawLevelMechanics) {
+        Renderer.drawLevelMechanics(ctx, this.level, this.puzzleState, this.activeZipline, this.camX, this.camY, this.time);
+      }
+
       Renderer.drawPlatforms(ctx, this.level.platforms, this.camX, this.camY);
       Renderer.drawGoal(ctx, this.level.goal, this.camX, this.time, this.camY);
 
-      // Dibujar al villano navideño arriba en las fases de Navidad
       if (this.bossState) {
         const b = this.bossState;
         const bx = b.x - this.camX;
@@ -1434,17 +1607,18 @@
         }
       }
 
-      // Dibujar bolas y regalos lanzados por el villano
       this.xmasProjectiles.forEach((pr) => Renderer.drawXmasProjectile(ctx, pr, this.camX, this.camY, this.time));
 
       const siblingId = this.charId === 'cat' ? 'dog' : 'cat';
-      const isStationDeparture = this.level.goal.type === 'atocha_departure' || this.level.goal.type === 'santa_justa_escape';
-      const siblingFacing = isStationDeparture ? 1 : -1;
+      const isRightWatchGoal = this.level.goal.type === 'atocha_departure' ||
+        this.level.goal.type === 'santa_justa_escape' ||
+        this.level.goal.type === 'seville_carriage';
+      const siblingFacing = isRightWatchGoal ? 1 : -1;
       const siblingFloorY = this.level.mode === 'vertical_climb'
         ? (this.level.goal.y + this.level.goal.h)
         : (this.level.goal.floorY || FLOOR_Y);
-      const siblingX = isStationDeparture
-        ? this.level.goal.x - 12 - this.camX
+      const siblingX = isRightWatchGoal
+        ? this.level.goal.x - 14 - this.camX
         : this.level.goal.x + 85 - this.camX;
       Renderer.drawPuppy(
         ctx,

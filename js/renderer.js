@@ -4,7 +4,7 @@
   const { VIEW_W, VIEW_H, FLOOR_Y, OUTLINE } = window.GameConfig;
 
   /* =====================================================================
-     CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO, ENEMIGOS, PREMIOS, TRENES Y NAVIDAD)
+     CARGADOR DE SPRITES PNG (MILO, TOBY, DUEÑO, ENEMIGOS, PREMIOS, TRENES, NAVIDAD Y SEVILLA)
   ===================================================================== */
   window.SpriteLoader = {
     images: {},
@@ -67,7 +67,21 @@
       railway_overhead: 'images/sprites/railway_overhead.png',
       railway_countryside: 'images/sprites/railway_countryside.png',
       railway_despenaperros: 'images/sprites/railway_despenaperros.png',
-      railway_bridge: 'images/sprites/railway_bridge.png'
+      railway_bridge: 'images/sprites/railway_bridge.png',
+
+      // Nivel 7: Sevilla Centro (12 sprites nuevos)
+      seville_street_bg: 'images/sprites/seville_street_bg.png',
+      seville_plaza_bg: 'images/sprites/seville_plaza_bg.png',
+      giralda_tower: 'images/sprites/giralda_tower.png',
+      torre_del_oro: 'images/sprites/torre_del_oro.png',
+      seville_gate: 'images/sprites/seville_gate.png',
+      tile_switch_blue: 'images/sprites/tile_switch_blue.png',
+      tile_switch_yellow: 'images/sprites/tile_switch_yellow.png',
+      tile_switch_orange: 'images/sprites/tile_switch_orange.png',
+      tapas_awning: 'images/sprites/tapas_awning.png',
+      orange_tree: 'images/sprites/orange_tree.png',
+      work_trampoline: 'images/sprites/work_trampoline.png',
+      seville_carriage: 'images/sprites/seville_carriage.png'
     },
 
     registerSprites(extraMap) {
@@ -99,7 +113,7 @@
   };
 
   /* =====================================================================
-     RENDERIZADO 16-BIT + SPRITES PNG + PERCHERO + ESTACIONES + NAVIDAD
+     RENDERIZADO 16-BIT + SPRITES PNG + PERCHERO + ESTACIONES + NAVIDAD + SEVILLA
   ===================================================================== */
   window.Renderer = {
     _trainAutoScroll: 0,
@@ -233,7 +247,6 @@
         this.drawPixelBox(ctx, gx - 24, gy - 75, 48, 75, '#16a34a', '#4ade80', '#14532d', 10);
       }
 
-      // Barra de vida sobre el jefe en la Fase 4
       if (maxHp > 0 && hp > 0) {
         const hearts = '💚'.repeat(hp) + '🖤'.repeat(Math.max(0, maxHp - hp));
         ctx.font = 'bold 16px Fredoka, sans-serif';
@@ -295,8 +308,258 @@
         this.drawTrainChaseBackground(ctx, camX, time, levelObj);
       } else if (theme === 'christmas_climb') {
         this.drawChristmasClimbBackground(ctx, camY, time, levelObj);
+      } else if (theme === 'seville_center') {
+        this.drawSevilleBackground(ctx, camX, time, levelObj, camY);
       } else {
         this.drawLivingRoomBackground(ctx, camX);
+      }
+    },
+
+    drawSevilleBackground(ctx, camX, time, levelObj, camY = 0) {
+      const bgW = 960;
+      const bgH = 540;
+      const zones = (levelObj && levelObj.bgZones) || [
+        { fromX: 0, toX: 960, bg: 'station_santa_justa' },
+        { fromX: 960, toX: 5400, bg: 'seville_street_bg' },
+        { fromX: 5400, toX: 7900, bg: 'seville_plaza_bg' }
+      ];
+
+      const santaJustaEnd = zones[0].toX;
+      const streetEnd = zones[1].toX;
+
+      const santaImg = SpriteLoader.get('station_santa_justa');
+      const streetImg = SpriteLoader.get('seville_street_bg');
+      const plazaImg = SpriteLoader.get('seville_plaza_bg');
+
+      const yOffset = Math.round(-camY);
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      // Cielo base cálido sevillano
+      const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+      sky.addColorStop(0, '#38bdf8');
+      sky.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+      const santaScreenEnd = Math.round(santaJustaEnd - camX);
+      const streetScreenEnd = Math.round(streetEnd - camX);
+
+      // Tramo 1 (x: 0 -> 960): Salida de Sevilla-Santa Justa (fijo)
+      if (santaImg && santaScreenEnd > 0) {
+        const drawX = Math.round(-camX);
+        ctx.drawImage(santaImg, drawX, yOffset, bgW, bgH);
+      }
+
+      // Tramo 2 (x: 960 -> 5400): Barrio histórico de Santa Cruz (fijo 1:1 con el suelo)
+      if (streetImg && streetScreenEnd > Math.max(0, santaScreenEnd) && santaScreenEnd < VIEW_W) {
+        const startClipX = Math.max(0, santaScreenEnd);
+        const endClipX = Math.min(VIEW_W, streetScreenEnd);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(startClipX, 0, endClipX - startClipX, VIEW_H);
+        ctx.clip();
+
+        const firstWorldX = santaJustaEnd + Math.floor(Math.max(0, camX - santaJustaEnd) / bgW) * bgW;
+        for (let wx = firstWorldX; wx < streetEnd; wx += bgW) {
+          const drawX = Math.round(wx - camX);
+          if (drawX > endClipX) break;
+          ctx.drawImage(streetImg, drawX, yOffset, bgW, bgH);
+        }
+        ctx.restore();
+      }
+
+      // Tramo 3 (x: 5400 -> 7900): Plaza de España (fijo 1:1 con el suelo)
+      if (plazaImg && streetScreenEnd < VIEW_W) {
+        const startClipX = Math.max(0, streetScreenEnd);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(startClipX, 0, VIEW_W - startClipX, VIEW_H);
+        ctx.clip();
+
+        const firstWorldX = streetEnd + Math.floor(Math.max(0, camX - streetEnd) / bgW) * bgW;
+        for (let wx = firstWorldX; wx < streetEnd + bgW * 6; wx += bgW) {
+          const drawX = Math.round(wx - camX);
+          if (drawX > VIEW_W) break;
+          ctx.drawImage(plazaImg, drawX, yOffset, bgW, bgH);
+        }
+        ctx.restore();
+      }
+
+      // Pilastra ornamental de transición entre el barrio y la Plaza de España
+      if (streetScreenEnd > -30 && streetScreenEnd < VIEW_W + 30) {
+        this.drawPixelBox(ctx, streetScreenEnd - 10, FLOOR_Y - 195 + yOffset, 20, 195, '#d97706', '#fde047', '#78350f', 4);
+      }
+
+      // Suelo adoquinado continuo con corte bajo La Giralda
+      const floorYScreen = FLOOR_Y + yOffset;
+      if (floorYScreen < VIEW_H && levelObj && Array.isArray(levelObj.platforms)) {
+        levelObj.platforms.forEach((pl) => {
+          if (pl.type !== 'seville_floor') return;
+          const sx = Math.round(pl.x - camX);
+          if (sx + pl.w < 0 || sx > VIEW_W) return;
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(sx, floorYScreen, pl.w, VIEW_H - floorYScreen + 40);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillRect(sx, floorYScreen, pl.w, 12);
+          ctx.fillStyle = OUTLINE;
+          ctx.fillRect(sx, floorYScreen - 2, pl.w, 3);
+
+          const cobbleStep = 64;
+          const firstCobble = Math.floor(pl.x / cobbleStep) * cobbleStep;
+          ctx.fillStyle = '#64748b';
+          for (let wx = firstCobble; wx < pl.x + pl.w - 32; wx += cobbleStep) {
+            const cx = Math.round(wx - camX);
+            if (cx + 60 < 0 || cx > VIEW_W) continue;
+            ctx.fillRect(cx, floorYScreen + 18, 28, 8);
+            ctx.fillRect(cx + 32, floorYScreen + 34, 28, 8);
+          }
+        });
+      }
+
+      ctx.restore();
+    },
+
+    drawLevelMechanics(ctx, level, puzzleState, activeZipline, camX, camY, time) {
+      if (!level) return;
+
+      // 1. Monumentos de fondo cercano (La Giralda y Torre del Oro)
+      if (Array.isArray(level.landmarks)) {
+        level.landmarks.forEach((lm) => {
+          const sx = Math.round(lm.x - camX);
+          const sy = Math.round(lm.y - camY);
+          if (sx + lm.w < -100 || sx > VIEW_W + 100) return;
+          if (sy < -80 || sy - lm.h > VIEW_H + 80) return;
+
+          const img = SpriteLoader.get(lm.sprite);
+          if (img) {
+            this.drawPngBottomCentered(ctx, img, sx + lm.w / 2, sy + 6, lm.h, false);
+          } else {
+            this.drawPixelBox(ctx, sx, sy - lm.h, lm.w, lm.h, '#d97706', '#fcd34d', '#78350f', 8);
+          }
+        });
+      }
+
+      // 2. Tirolinas de farolillos de feria (Acto 2: desde lo alto de La Giralda al río)
+      if (Array.isArray(level.ziplines)) {
+        level.ziplines.forEach((zl) => {
+          const x1 = Math.round(zl.startX - camX);
+          const y1 = Math.round(zl.startY - camY);
+          const x2 = Math.round(zl.endX - camX);
+          const y2 = Math.round(zl.endY - camY);
+          if (x2 < -60 || x1 > VIEW_W + 60) return;
+
+          ctx.save();
+          ctx.strokeStyle = OUTLINE;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 - 1);
+          ctx.lineTo(x2, y2 - 1);
+          ctx.stroke();
+
+          const colors = zl.lanternColors || ['#ef4444', '#facc15', '#ffffff', '#22c55e'];
+          const count = 18;
+          for (let i = 1; i < count; i++) {
+            const t = i / count;
+            const lx = Math.round(x1 + (x2 - x1) * t);
+            const ly = Math.round(y1 + (y2 - y1) * t);
+            const sway = Math.sin(time * 4 + i) * 2;
+            const col = colors[i % colors.length];
+
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.ellipse(lx + sway, ly + 11, 7, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = OUTLINE;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          this.drawPixelBox(ctx, x1 - 12, y1 - 10, 24, 18, '#f59e0b', '#fef08a', '#92400e', 4);
+          ctx.restore();
+        });
+      }
+
+      // 3. Puzle de los Azulejos Sevillanos (Acto 1: Salida de Santa Justa)
+      if (level.puzzle) {
+        const pz = level.puzzle;
+
+        pz.switches.forEach((sw) => {
+          const sx = Math.round(sw.x - camX);
+          const sy = Math.round(sw.y - camY);
+          if (sx + sw.w < -40 || sx > VIEW_W + 40) return;
+
+          const img = SpriteLoader.get(sw.sprite);
+          const pressOffset = sw.active ? 5 : 0;
+
+          if (img) {
+            this.drawPngBottomCentered(ctx, img, sx + sw.w / 2, sy + sw.h + 2 + pressOffset, sw.h + 12, false, sw.active ? 0.78 : 1);
+          } else {
+            const cMap = { blue: '#2563eb', yellow: '#eab308', orange: '#f97316' };
+            this.drawPixelBox(ctx, sx, sy + pressOffset, sw.w, sw.h - pressOffset, cMap[sw.color] || '#38bdf8', '#ffffff', null, 4);
+          }
+
+          if (sw.active) {
+            ctx.save();
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(sx + sw.w / 2, sy + 6, 18 + Math.sin(time * 8) * 2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        if (pz.clueBoard) {
+          const bx = Math.round(pz.clueBoard.x - camX);
+          const by = Math.round(pz.clueBoard.y - camY);
+          if (bx > -180 && bx < VIEW_W + 60) {
+            this.drawPixelBox(ctx, bx, by, 148, 56, '#fef3c7', '#ffffff', '#d97706', 6);
+            ctx.fillStyle = OUTLINE;
+            ctx.font = 'bold 11px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ORDEN AZULEJOS (15s)', bx + 74, by + 16);
+
+            const dots = [
+              { color: '#2563eb', done: puzzleState && puzzleState.step >= 1 },
+              { color: '#eab308', done: puzzleState && puzzleState.step >= 2 },
+              { color: '#f97316', done: puzzleState && puzzleState.step >= 3 }
+            ];
+            dots.forEach((d, idx) => {
+              const cx = bx + 32 + idx * 42;
+              const cy = by + 36;
+              ctx.fillStyle = d.color;
+              ctx.fillRect(cx - 11, cy - 11, 22, 22);
+              ctx.strokeStyle = d.done ? '#16a34a' : OUTLINE;
+              ctx.lineWidth = d.done ? 3 : 2;
+              ctx.strokeRect(cx - 11, cy - 11, 22, 22);
+              if (d.done) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 13px Fredoka, sans-serif';
+                ctx.fillText('✓', cx, cy + 5);
+              }
+            });
+          }
+        }
+
+        if (puzzleState && puzzleState.active && !puzzleState.solved) {
+          const secs = Math.max(0, puzzleState.timer).toFixed(1);
+          const urgent = puzzleState.timer <= 5;
+          this.drawPixelBox(ctx, VIEW_W / 2 - 145, 56, 290, 34, urgent ? '#991b1b' : '#1e3a8a', '#ffd23f', '#0f172a', 8);
+          ctx.fillStyle = urgent ? '#fecaca' : '#ffd23f';
+          ctx.font = 'bold 15px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`⏰ AZULEJOS: ${puzzleState.step}/3 · ${secs}s`, VIEW_W / 2, 78);
+        }
       }
     },
 
@@ -304,7 +567,6 @@
       const totalH = (levelObj && levelObj.height) ? levelObj.height : 3400;
       const progress = Math.max(0, Math.min(1, 1 - (camY / Math.max(1, totalH - VIEW_H))));
 
-      // Cielo nocturno invernal que se vuelve más estrellado y auroral conforme subes
       const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
       sky.addColorStop(0, progress > 0.6 ? '#070b1e' : '#0f172a');
       sky.addColorStop(0.55, '#172e54');
@@ -312,13 +574,11 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-      // Luna invernal suave en la parte alta
       ctx.fillStyle = 'rgba(254, 249, 195, 0.9)';
       ctx.beginPath();
       ctx.arc(820, 78, 30, 0, Math.PI * 2);
       ctx.fill();
 
-      // Estrellas titilantes en parallax vertical
       for (let i = 0; i < 55; i++) {
         const sx = (i * 197) % VIEW_W;
         const sy = ((i * 113 - camY * 0.22) % VIEW_H + VIEW_H) % VIEW_H;
@@ -327,11 +587,9 @@
         ctx.fillRect(sx, sy, (i % 3 === 0) ? 3 : 2, (i % 3 === 0) ? 3 : 2);
       }
 
-      // Tronco gigante central difuminado en el fondo (da sensación de escalada sin revelar el árbol entero)
       ctx.fillStyle = 'rgba(42, 22, 11, 0.45)';
       ctx.fillRect(VIEW_W / 2 - 95, 0, 190, VIEW_H);
 
-      // Copos de nieve cayendo
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       for (let i = 0; i < 42; i++) {
         const fx = (i * 83 + Math.sin(time * 1.6 + i) * 22 + VIEW_W) % VIEW_W;
@@ -813,14 +1071,86 @@
 
     drawPlatforms(ctx, platforms, camX, camY = 0) {
       platforms.forEach((p) => {
-        if (['floor', 'grass_floor', 'street_floor', 'station_floor'].includes(p.type)) return;
+        if (['floor', 'grass_floor', 'street_floor', 'station_floor', 'seville_floor'].includes(p.type)) return;
         const x = Math.round(p.x - camX);
         const y = Math.round(p.y - camY);
         if (x + p.w < -60 || x > VIEW_W + 60) return;
-        if (y + p.h < -60 || y > VIEW_H + 60) return;
+        if (y + p.h < -80 || y > VIEW_H + 80) return;
 
         ctx.save();
-        if (p.type === 'xmas_snow_floor') {
+        if (p.type === 'tapas_awning') {
+          const aImg = SpriteLoader.get('tapas_awning');
+          if (aImg) {
+            ctx.imageSmoothingEnabled = false;
+            const visualH = p.solid ? (FLOOR_Y - p.y + 4) : (p.h + 26);
+            ctx.drawImage(aImg, x - 6, y - 4, p.w + 12, visualH);
+          } else {
+            if (p.solid) {
+              ctx.fillStyle = '#1e293b';
+              ctx.fillRect(x + 8, y + p.h, 6, FLOOR_Y - (p.y + p.h));
+              ctx.fillRect(x + p.w - 14, y + p.h, 6, FLOOR_Y - (p.y + p.h));
+            }
+            this.drawPixelBox(ctx, x, y, p.w, p.h, '#dc2626', '#fef3c7', '#991b1b', 5);
+          }
+        } else if (p.type === 'orange_tree') {
+          const tImg = SpriteLoader.get('orange_tree');
+          if (tImg) {
+            this.drawPngBottomCentered(ctx, tImg, x + p.w / 2, FLOOR_Y + 4 - camY, FLOOR_Y - p.y + 18, false);
+          } else {
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x + p.w / 2 - 14, y + 40, 28, FLOOR_Y - (p.y + 40));
+            this.drawPixelBox(ctx, x, y, p.w, 66, '#15803d', '#4ade80', '#14532d', 18);
+          }
+        } else if (p.type === 'seville_gate') {
+          if (p.open) {
+            this.drawPixelBox(ctx, x, y, 18, p.h, '#f8fafc', '#38bdf8', '#cbd5e1', 4);
+            this.drawPixelBox(ctx, x + p.w - 18, y, 18, p.h, '#f8fafc', '#38bdf8', '#cbd5e1', 4);
+          } else {
+            const gImg = SpriteLoader.get('seville_gate');
+            if (gImg) {
+              this.drawPngBottomCentered(ctx, gImg, x + p.w / 2, y + p.h + 4, p.h + 14, false);
+            } else {
+              this.drawPixelBox(ctx, x, y, p.w, p.h, '#1e293b', '#facc15', '#0f172a', 6);
+            }
+          }
+        } else if (p.type === 'giralda_ledge' || p.type === 'giralda_bell_balcony') {
+          const isBell = p.type === 'giralda_bell_balcony';
+          this.drawPixelBox(ctx, x, y, p.w, p.h, isBell ? '#f59e0b' : '#d97706', '#fef3c7', '#78350f', 4);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          for (let bx = x + 10; bx < x + p.w - 8; bx += 14) {
+            ctx.beginPath();
+            ctx.moveTo(bx, y - 10);
+            ctx.lineTo(bx, y);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y - 10);
+          ctx.lineTo(x + p.w - 6, y - 10);
+          ctx.stroke();
+        } else if (p.type === 'torre_oro_ledge' || p.type === 'torre_oro_top') {
+          this.drawPixelBox(ctx, x, y, p.w, p.h, '#eab308', '#fef08a', '#a16207', 4);
+        } else if (p.type === 'seville_balcony' || p.type === 'plaza_bridge') {
+          const isBridge = p.type === 'plaza_bridge';
+          this.drawPixelBox(ctx, x, y, p.w, p.h, isBridge ? '#b45309' : '#f8fafc', isBridge ? '#38bdf8' : '#fde047', '#78350f', 5);
+        } else if (p.type === 'work_barrier_wall') {
+          this.drawPixelBox(ctx, x, y, p.w, p.h, '#facc15', '#fef08a', '#ca8a04', 6);
+          ctx.fillStyle = '#1e293b';
+          for (let sy = y + 18; sy < y + p.h - 14; sy += 32) {
+            ctx.fillRect(x + 6, sy, p.w - 12, 10);
+          }
+        } else if (p.type === 'work_trampoline') {
+          if (p.bounceAnim && p.bounceAnim > 0) {
+            p.bounceAnim = Math.max(0, p.bounceAnim - 1 / 60);
+          }
+          const scaleY = p.bounceAnim > 0 ? (1 - Math.sin((p.bounceAnim / 0.25) * Math.PI) * 0.28) : 1;
+          const trImg = SpriteLoader.get('work_trampoline');
+          if (trImg) {
+            this.drawPngBottomCentered(ctx, trImg, x + p.w / 2, y + p.h + 4, p.h + 22, false, scaleY);
+          } else {
+            this.drawPixelBox(ctx, x, y, p.w, p.h, '#2563eb', '#60a5fa', '#1e3a8a', 6);
+          }
+        } else if (p.type === 'xmas_snow_floor') {
           ctx.fillStyle = '#e2e8f0';
           ctx.fillRect(x, y, p.w, p.h);
           ctx.fillStyle = '#ffffff';
@@ -1105,9 +1435,10 @@
           ctx.restore();
         }
 
-        if (p.label) {
-          const lblY = p.type === 'railway_overhead' ? (y - 26) : (y + p.h - 26);
-          this.drawPixelBox(ctx, x + p.w / 2 - 76, lblY, 152, 21, '#2c170d', null, null, 5);
+        if (p.label && !(p.type === 'seville_gate' && p.open)) {
+          const lblY = p.type === 'railway_overhead' ? (y - 26) : (p.type === 'seville_gate' ? (y - 28) : (y + p.h - 26));
+          const boxW = p.type === 'seville_gate' ? 186 : 164;
+          this.drawPixelBox(ctx, x + p.w / 2 - boxW / 2, lblY, boxW, 21, '#2c170d', null, null, 5);
           ctx.fillStyle = '#ffd23f';
           ctx.font = 'bold 12px Fredoka, sans-serif';
           ctx.textAlign = 'center';
@@ -1126,6 +1457,54 @@
 
       const gameState = window.Game ? window.Game.state : 'PLAYING';
       const dialogueIdx = window.Game ? window.Game.dialogueIdx : 0;
+
+      if (goal.type === 'seville_carriage') {
+        const inDialogue = gameState === 'DIALOGUE';
+        const isComplete = gameState === 'COMPLETE';
+        const step = inDialogue ? dialogueIdx : (isComplete ? 4 : -1);
+
+        if (step !== goal.lastStep) {
+          goal.lastStep = step;
+          goal.stepStartTime = time;
+        }
+        const stepElapsed = goal.stepStartTime ? Math.max(0, time - goal.stepStartTime) : 0;
+
+        let carriageOffset = 0;
+        if (step === 2) {
+          carriageOffset = stepElapsed * 55;
+        } else if (step === 3) {
+          carriageOffset = 80 + stepElapsed * 190;
+        } else if (step >= 4) {
+          carriageOffset = 900;
+        }
+
+        const cx = x + 115 + carriageOffset;
+        const bottomY = FLOOR_Y + 4 - camY;
+        const cImg = SpriteLoader.get('seville_carriage');
+
+       if (carriageOffset < 750) {
+          // Sentado en el asiento trasero (cx - 54) con recorte en la puerta para ocultar las piernas
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cx - 100, bottomY - 170, 200, 126);
+          ctx.clip();
+          this.drawOwner(ctx, cx - 54, bottomY - 22, 1, 0);
+          ctx.restore();
+
+          if (cImg) {
+            this.drawPngBottomCentered(ctx, cImg, cx, bottomY, 132, false);
+          } else {
+            this.drawPixelBox(ctx, cx - 80, bottomY - 90, 160, 90, '#1e293b', '#facc15', '#0f172a', 10);
+          }
+        }
+
+        this.drawPixelBox(ctx, x - 14, y - 46 + bounce, 200, 24, '#d97706', '#fde047', '#92400e', 6);
+        ctx.fillStyle = OUTLINE;
+        ctx.font = 'bold 12px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🐎 PLAZA DE ESPAÑA', x + 86, y - 30 + bounce);
+        return;
+      }
 
       if (goal.type === 'xmas_stage_checkpoint') {
         this.drawPixelBox(ctx, x - 14, y - 36 + bounce, goal.w + 28, 24, '#dc2626', '#facc15', '#991b1b', 6);
